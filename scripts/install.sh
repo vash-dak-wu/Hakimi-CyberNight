@@ -3,8 +3,9 @@ set -euo pipefail
 
 # Install (or uninstall) Hakimi Cyber Night for Antigravity + macOS LaunchAgent (macOS 14.0+).
 # Usage:
-#   ./scripts/install.sh                  # Build if needed, bootstrap configs, register & start LaunchAgent
-#   ./scripts/install.sh --no-launchagent # Build & bootstrap configs without auto-start LaunchAgent
+#   ./scripts/install.sh                  # Use pre-built binary if present (else build), bootstrap configs, register & start LaunchAgent
+#   ./scripts/install.sh --rebuild        # Force rebuilding HakimiPet.app from Swift source
+#   ./scripts/install.sh --no-launchagent # Install & bootstrap configs without auto-start LaunchAgent
 #   ./scripts/install.sh --uninstall      # Stop and remove LaunchAgent (keeps your configs & secrets safe)
 #
 # Environment overrides:
@@ -21,11 +22,13 @@ LOG_DIR="${HOME}/Library/Logs/HakimiPet"
 
 NO_LAUNCHAGENT=0
 UNINSTALL=0
+REBUILD=0
 
 for arg in "$@"; do
   case "${arg}" in
     --no-launchagent) NO_LAUNCHAGENT=1 ;;
     --uninstall) UNINSTALL=1 ;;
+    --rebuild) REBUILD=1 ;;
     -h|--help)
       sed -n '3,12p' "$0"
       exit 0
@@ -61,8 +64,14 @@ if [[ "${ROOT_DIR}" != "${PLUGIN_DIR}" ]]; then
   fi
 fi
 
-# 2. Build HakimiPet.app natively
-"${ROOT_DIR}/scripts/build.sh"
+# 2. Use pre-built HakimiPet.app if present (Release download), otherwise compile natively
+APP_EXEC="${ROOT_DIR}/pet/HakimiPet.app/Contents/MacOS/HakimiPet"
+if [[ "${REBUILD}" -eq 0 && -x "${APP_EXEC}" ]]; then
+  echo "==> Using pre-built HakimiPet.app at ${ROOT_DIR}/pet/HakimiPet.app"
+  xattr -dr com.apple.quarantine "${ROOT_DIR}/pet/HakimiPet.app" 2>/dev/null || true
+else
+  "${ROOT_DIR}/scripts/build.sh"
+fi
 
 # 3. Bootstrap non-destructive runtime configs from examples if missing
 CONFIG_DIR="${ROOT_DIR}/pet/config"
@@ -84,7 +93,6 @@ if [[ -f "${CONFIG_DIR}/secrets.local.json" ]]; then
 fi
 
 # 4. Run built-in self-verification
-APP_EXEC="${ROOT_DIR}/pet/HakimiPet.app/Contents/MacOS/HakimiPet"
 echo "==> Running self-verification (--verify-v8)..."
 "${APP_EXEC}" --verify-v8
 

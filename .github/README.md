@@ -3,7 +3,7 @@
 **简体中文** | [English](../README.en.md) | [日本語](../README.ja.md)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](../LICENSE)
-[![macOS 14+](https://img.shields.io/badge/macOS-14.0%2B%20Sonoma%20(Apple%20Silicon%20%26%20Intel)-black.svg)](#快速开始与从源码构建)
+[![macOS 14+](https://img.shields.io/badge/macOS-14.0%2B%20Sonoma%20(Apple%20Silicon%20%26%20Intel)-black.svg)](#快速开始免编译下载--源码构建)
 [![Swift Zero-Dep](https://img.shields.io/badge/Swift-Zero%20Dependencies-orange.svg)](../ARCHITECTURE.md)
 
 **哈基米赛博夜城 (`hakimi-cyber-night`)** 是一套专为 **Antigravity** 打造的 **32-bit 复古赛博像素暗夜主题插件**，并附带一只**零第三方依赖的原生 macOS 60fps 像素猫娘桌宠 (`HakimiPet.app`)**。
@@ -82,9 +82,17 @@ Tab 3「人设与台词」默认内置 **1 套基础人设「傲娇猫娘」**�
 
 ---
 
-## 快速开始与从源码构建
+## 快速开始（免编译下载 & 源码构建）
 
-### 环境要求
+### 方式 A：macOS 免编译一键安装（推荐，无需终端和 Xcode）
+适合不懂命令行的新手，包内已内置 **Apple Silicon (M1–M4) + Intel 通用二进制**（`macOS 14.0+`）：
+1. 前往 [GitHub Releases](https://github.com/vash-dak-wu/Hakimi-CyberNight/releases/latest) 下载 **`Hakimi-CyberNight-v1.0.0-macOS-Universal.zip`** 并双击解压。
+2. 打开解压后的文件夹，**右键点击 `Install-Hakimi.command` → 打开**（如 macOS 提示未公证开发者，点「仍要打开」或在「系统设置 → 隐私与安全性」点「仍要打开」）。
+3. 重启或刷新 Antigravity → 打开 **Plugins（插件）** → 选中 **哈基米赛博夜城（Hakimi Cyber Night）** → 点击任意主题上的 **Apply**。安装完成后可安全删除下载目录里的压缩包与解压文件夹。
+
+### 方式 B：macOS 从源码构建（开发者）
+
+#### 环境要求
 - **macOS 14.0 (Sonoma) 或更高版本**（支持 Apple Silicon `arm64` 与 Intel `x86_64`）
 - **Xcode Command Line Tools**（提供 `swiftc` 编译器）：
   ```bash
@@ -92,7 +100,7 @@ Tab 3「人设与台词」默认内置 **1 套基础人设「傲娇猫娘」**�
   ```
 - *可选*：若使用 `Edge Neural TTS`，需安装 Python 3 与 `edge-tts`（`pip3 install edge-tts`；未安装时会自动静默回退到 macOS 系统语音）。
 
-### 一键构建并安装（macOS）
+#### 一键构建并安装
 1. 克隆并运行安装脚本：
    ```bash
    git clone https://github.com/vash-dak-wu/Hakimi-CyberNight.git

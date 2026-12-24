@@ -81,9 +81,15 @@ To turn Hakimi into a **completely different character** (e.g., Gentle Senior, S
 
 ---
 
-## Quick Start & Build from Source
+## Quick Start (Pre-Built Download & Build from Source)
 
-### macOS (Themes + Native Desktop Pet)
+### Option A: One-Click macOS Download (Recommended, No Terminal or Xcode)
+Includes a pre-built **Universal Binary (Apple Silicon M1–M4 & Intel)** for `macOS 14.0+`:
+1. Download **`Hakimi-CyberNight-v1.0.0-macOS-Universal.zip`** from [GitHub Releases](https://github.com/vash-dak-wu/Hakimi-CyberNight/releases/latest) and unzip it in Finder.
+2. **Right-click `Install-Hakimi.command` → Open** (if macOS Gatekeeper warns on an ad-hoc signed open-source app, click **Open** or allow it in *System Settings → Privacy & Security*).
+3. Restart or refresh Antigravity → open **Plugins** → select **Hakimi Cyber Night** → click **Apply** on any theme preset. You can safely delete the downloaded zip and extracted folder afterwards.
+
+### Option B: macOS Build from Source (Developers)
 1. Clone and run the installer script:
    ```bash
    git clone https://github.com/vash-dak-wu/Hakimi-CyberNight.git

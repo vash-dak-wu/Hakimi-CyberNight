@@ -79,9 +79,15 @@ Tab 3「ペルソナ」には、同梱 40 本のオフライン音声と 1:1 で
 
 ---
 
-## クイックスタート（ソースからのビルド）
+## クイックスタート（ビルド済み配布版／ソースからのビルド）
 
-### macOS（テーマ＋ネイティブデスクトップペット）
+### 方法 A：macOS ビルド済みワンクリック版（推奨・ターミナル＆Xcode 不要）
+**Apple Silicon (M1〜M4)＋Intel ユニバーサルバイナリ**同梱（`macOS 14.0+`）：
+1. [GitHub Releases](https://github.com/vash-dak-wu/Hakimi-CyberNight/releases/latest) から **`Hakimi-CyberNight-v1.0.0-macOS-Universal.zip`** をダウンロードして解凍します。
+2. **`Install-Hakimi.command` を右クリック →「開く」**（Gatekeeper の警告が出た場合は「開く」、または「システム設定 → プライバシーとセキュリティ」から許可してください）。
+3. Antigravity を再起動／更新 → **Plugins（プラグイン）** → **Hakimi Cyber Night** → テーマの **Apply** をクリックします。完了後、ダウンロードフォルダ内の zip と解凍フォルダは削除して構いません。
+
+### 方法 B：macOS ソースからのビルド（開発者向け）
 1. クローンしてインストールスクリプトを実行：
    ```bash
    git clone https://github.com/vash-dak-wu/Hakimi-CyberNight.git
