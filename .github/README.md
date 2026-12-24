@@ -10,6 +10,8 @@
 
 它把 80 年代昭和 / 九龙赛博夜景的静谧陪伴感，与实用的博朗翻页钟智能闹钟、八接口 AI 语音聊天、双通道独立音量控制和极简三语控制台融为一体——**不填任何 API Key 也能开箱即用**。
 
+> ⬇️ **macOS 免编译直接下载（v1.0.0 · Apple Silicon & Intel 通用 · 15.3 MB）**：[点击直接下载 `Hakimi-CyberNight-v1.0.0-macOS-Universal.zip`](https://github.com/vash-dak-wu/Hakimi-CyberNight/releases/download/v1.0.0/Hakimi-CyberNight-v1.0.0-macOS-Universal.zip)（解压后右键 `Install-Hakimi.command` → 打开即可，无需终端与 Xcode｜[查看所有版本 Releases](https://github.com/vash-dak-wu/Hakimi-CyberNight/releases)）
+
 ---
 
 ## 宣传演示视频
@@ -86,7 +88,7 @@ Tab 3「人设与台词」默认内置 **1 套基础人设「傲娇猫娘」**�
 
 ### 方式 A：macOS 免编译一键安装（推荐，无需终端和 Xcode）
 适合不懂命令行的新手，包内已内置 **Apple Silicon (M1–M4) + Intel 通用二进制**（`macOS 14.0+`）：
-1. 前往 [GitHub Releases](https://github.com/vash-dak-wu/Hakimi-CyberNight/releases/latest) 下载 **`Hakimi-CyberNight-v1.0.0-macOS-Universal.zip`** 并双击解压。
+1. [点击直接下载 **`Hakimi-CyberNight-v1.0.0-macOS-Universal.zip`**（15.3 MB）](https://github.com/vash-dak-wu/Hakimi-CyberNight/releases/download/v1.0.0/Hakimi-CyberNight-v1.0.0-macOS-Universal.zip)（也可前往 [GitHub Releases](https://github.com/vash-dak-wu/Hakimi-CyberNight/releases/latest) 查看历史版本）并双击解压。
 2. 打开解压后的文件夹，**右键点击 `Install-Hakimi.command` → 打开**（如 macOS 提示未公证开发者，点「仍要打开」或在「系统设置 → 隐私与安全性」点「仍要打开」）。
 3. 重启或刷新 Antigravity → 打开 **Plugins（插件）** → 选中 **哈基米赛博夜城（Hakimi Cyber Night）** → 点击任意主题上的 **Apply**。安装完成后可安全删除下载目录里的压缩包与解压文件夹。
 

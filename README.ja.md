@@ -10,6 +10,8 @@
 
 昭和／九龍ネオン夜景の落ち着いた雰囲気に、フリップ時計スマートアラーム、8 プロバイダ対応 AI ボイスチャット、音声／効果音の独立音量設定、3 言語対応コンソールを統合。**API キーなしでもそのまま利用できます。**
 
+> ⬇️ **macOS ビルド済み直接ダウンロード（v1.0.0 · Apple Silicon & Intel ユニバーサル · 15.3 MB）**：[`Hakimi-CyberNight-v1.0.0-macOS-Universal.zip` を直接ダウンロード](https://github.com/vash-dak-wu/Hakimi-CyberNight/releases/download/v1.0.0/Hakimi-CyberNight-v1.0.0-macOS-Universal.zip)（解凍して `Install-Hakimi.command` を右クリック→開くだけ、ターミナル＆Xcode 不要｜[全リリース一覧](https://github.com/vash-dak-wu/Hakimi-CyberNight/releases)）
+
 ---
 
 ## デモ紹介動画
@@ -83,7 +85,7 @@ Tab 3「ペルソナ」には、同梱 40 本のオフライン音声と 1:1 で
 
 ### 方法 A：macOS ビルド済みワンクリック版（推奨・ターミナル＆Xcode 不要）
 **Apple Silicon (M1〜M4)＋Intel ユニバーサルバイナリ**同梱（`macOS 14.0+`）：
-1. [GitHub Releases](https://github.com/vash-dak-wu/Hakimi-CyberNight/releases/latest) から **`Hakimi-CyberNight-v1.0.0-macOS-Universal.zip`** をダウンロードして解凍します。
+1. [**`Hakimi-CyberNight-v1.0.0-macOS-Universal.zip` を直接ダウンロード**（15.3 MB）](https://github.com/vash-dak-wu/Hakimi-CyberNight/releases/download/v1.0.0/Hakimi-CyberNight-v1.0.0-macOS-Universal.zip)（または [GitHub Releases](https://github.com/vash-dak-wu/Hakimi-CyberNight/releases/latest)）して解凍します。
 2. **`Install-Hakimi.command` を右クリック →「開く」**（Gatekeeper の警告が出た場合は「開く」、または「システム設定 → プライバシーとセキュリティ」から許可してください）。
 3. Antigravity を再起動／更新 → **Plugins（プラグイン）** → **Hakimi Cyber Night** → テーマの **Apply** をクリックします。完了後、ダウンロードフォルダ内の zip と解凍フォルダは削除して構いません。
 

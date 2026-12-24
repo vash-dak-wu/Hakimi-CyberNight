@@ -10,6 +10,8 @@
 
 It combines cozy 1980s Showa & Kowloon nightscapes with a Braun flip-clock smart alarm engine, 8-provider AI voice chat, independent voice/SFX volume controls, and a minimalist trilingual Control Console — **ready out of the box with zero API keys**.
 
+> ⬇️ **Direct macOS Pre-Built Download (v1.0.0 · Universal Apple Silicon & Intel · 15.3 MB)**: [Download `Hakimi-CyberNight-v1.0.0-macOS-Universal.zip`](https://github.com/vash-dak-wu/Hakimi-CyberNight/releases/download/v1.0.0/Hakimi-CyberNight-v1.0.0-macOS-Universal.zip) (unzip → right-click `Install-Hakimi.command` → Open; no Terminal or Xcode required | [All Releases](https://github.com/vash-dak-wu/Hakimi-CyberNight/releases))
+
 ---
 
 ## Product Showcase Video
@@ -85,7 +87,7 @@ To turn Hakimi into a **completely different character** (e.g., Gentle Senior, S
 
 ### Option A: One-Click macOS Download (Recommended, No Terminal or Xcode)
 Includes a pre-built **Universal Binary (Apple Silicon M1–M4 & Intel)** for `macOS 14.0+`:
-1. Download **`Hakimi-CyberNight-v1.0.0-macOS-Universal.zip`** from [GitHub Releases](https://github.com/vash-dak-wu/Hakimi-CyberNight/releases/latest) and unzip it in Finder.
+1. [Direct download **`Hakimi-CyberNight-v1.0.0-macOS-Universal.zip`** (15.3 MB)](https://github.com/vash-dak-wu/Hakimi-CyberNight/releases/download/v1.0.0/Hakimi-CyberNight-v1.0.0-macOS-Universal.zip) (or browse [GitHub Releases](https://github.com/vash-dak-wu/Hakimi-CyberNight/releases/latest)) and unzip it in Finder.
 2. **Right-click `Install-Hakimi.command` → Open** (if macOS Gatekeeper warns on an ad-hoc signed open-source app, click **Open** or allow it in *System Settings → Privacy & Security*).
 3. Restart or refresh Antigravity → open **Plugins** → select **Hakimi Cyber Night** → click **Apply** on any theme preset. You can safely delete the downloaded zip and extracted folder afterwards.
 
