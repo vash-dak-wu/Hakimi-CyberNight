@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleDevelopmentRegion</key>
+    <string>zh_CN</string>
+    <key>CFBundleExecutable</key>
+    <string>HakimiPet</string>
+    <key>CFBundleIdentifier</key>
+    <string>com.vash.hakimi-pet</string>
+    <key>CFBundleInfoDictionaryVersion</key>
+    <string>6.0</string>
+    <key>CFBundleName</key>
+    <string>HakimiPet</string>
+    <key>CFBundleDisplayName</key>
+    <string>哈基米赛博夜城桌宠</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleShortVersionString</key>
+    <string>6.0.0</string>
+    <key>CFBundleVersion</key>
+    <string>600</string>
+    <key>LSMinimumSystemVersion</key>
+    <string>13.0</string>
+    <key>LSUIElement</key>
+    <true/>
+    <key>NSHighResolutionCapable</key>
+    <true/>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>哈基米需要麦克风权限来听你语音聊天喵～</string>
+    <key>NSSpeechRecognitionUsageDescription</key>
+    <string>哈基米需要语音识别权限把你的话转成文字回复你～</string>
+</dict>
+</plist>

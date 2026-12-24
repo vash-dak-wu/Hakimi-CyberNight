@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" shape-rendering="crispEdges">
+  <!-- Stepped 32-bit pixel badge background -->
+  <rect x="4" y="2" width="24" height="28" fill="#0c0b1e"/>
+  <rect x="2" y="4" width="28" height="24" fill="#0c0b1e"/>
+  <rect x="3" y="3" width="26" height="26" fill="#141133"/>
+  <!-- Deep starry sky gradient bands -->
+  <rect x="4" y="4" width="24" height="8" fill="#0d0b24"/>
+  <rect x="4" y="12" width="24" height="7" fill="#1a1440"/>
+  <rect x="4" y="19" width="24" height="9" fill="#25194d"/>
+  <!-- Pixel cyber border (cyan top-left -> lavender -> pink bottom-right) -->
+  <rect x="4" y="2" width="24" height="1" fill="#38f6ff"/>
+  <rect x="4" y="29" width="24" height="1" fill="#ff5ca8"/>
+  <rect x="2" y="4" width="1" height="24" fill="#a78bfa"/>
+  <rect x="29" y="4" width="1" height="24" fill="#a78bfa"/>
+  <rect x="3" y="3" width="1" height="1" fill="#67e8f9"/>
+  <rect x="28" y="3" width="1" height="1" fill="#67e8f9"/>
+  <rect x="3" y="28" width="1" height="1" fill="#ff66b2"/>
+  <rect x="28" y="28" width="1" height="1" fill="#ff66b2"/>
+
+  <!-- Tiny pixel neon city skyline silhouette at bottom -->
+  <rect x="4" y="23" width="4" height="5" fill="#09081a"/>
+  <rect x="8" y="21" width="5" height="7" fill="#0d0b22"/>
+  <rect x="13" y="24" width="6" height="4" fill="#09081a"/>
+  <rect x="19" y="20" width="5" height="8" fill="#0d0b22"/>
+  <rect x="24" y="22" width="4" height="6" fill="#09081a"/>
+  <!-- Tiny glowing pixel city windows & neon roof accents -->
+  <rect x="9" y="21" width="3" height="1" fill="#38f6ff"/>
+  <rect x="20" y="20" width="3" height="1" fill="#ffc44d"/>
+  <rect x="14" y="24" width="4" height="1" fill="#ff5ca8"/>
+  <rect x="5" y="25" width="1" height="1" fill="#fde68a"/>
+  <rect x="10" y="24" width="1" height="1" fill="#fde68a"/>
+  <rect x="21" y="23" width="1" height="1" fill="#67e8f9"/>
+  <rect x="25" y="25" width="1" height="1" fill="#fde68a"/>
+
+  <!-- Cute 32-bit pixel Hakimi cat ears -->
+  <!-- Left ear -->
+  <rect x="6" y="6" width="2" height="2" fill="#8b7cf6"/>
+  <rect x="6" y="8" width="4" height="2" fill="#7c6cf0"/>
+  <rect x="6" y="10" width="6" height="2" fill="#6355d8"/>
+  <rect x="7" y="8" width="2" height="2" fill="#ff70b8"/>
+  <rect x="8" y="10" width="2" height="1" fill="#ffa6d4"/>
+  <!-- Right ear -->
+  <rect x="24" y="6" width="2" height="2" fill="#8b7cf6"/>
+  <rect x="22" y="8" width="4" height="2" fill="#7c6cf0"/>
+  <rect x="20" y="10" width="6" height="2" fill="#6355d8"/>
+  <rect x="23" y="8" width="2" height="2" fill="#ff70b8"/>
+  <rect x="22" y="10" width="2" height="1" fill="#ffa6d4"/>
+
+  <!-- Iridescent 4-point pixel Gemini star in center -->
+  <rect x="15" y="8" width="2" height="14" fill="#67e8f9"/>
+  <rect x="9" y="14" width="14" height="2" fill="#c084fc"/>
+  <rect x="14" y="11" width="4" height="8" fill="#a78bfa"/>
+  <rect x="12" y="13" width="8" height="4" fill="#a78bfa"/>
+  <rect x="14" y="13" width="4" height="4" fill="#ffffff"/>
+  <rect x="15" y="10" width="2" height="2" fill="#e0f7ff"/>
+  <rect x="15" y="18" width="2" height="2" fill="#fde68a"/>
+  <rect x="11" y="14" width="2" height="2" fill="#ff85c0"/>
+  <rect x="19" y="14" width="2" height="2" fill="#67e8f9"/>
+
+  <!-- Heterochromia sparkle dots (viewer's left pink-purple, viewer's right sparkling gold!) -->
+  <rect x="8" y="17" width="2" height="2" fill="#ff5ca8"/>
+  <rect x="8" y="17" width="1" height="1" fill="#ffe6f5"/>
+  <rect x="22" y="17" width="2" height="2" fill="#ffd166"/>
+  <rect x="22" y="17" width="1" height="1" fill="#fffbe6"/>
+  <!-- Distant tiny sky stars -->
+  <rect x="12" y="6" width="1" height="1" fill="#e0e7ff"/>
+  <rect x="19" y="6" width="1" height="1" fill="#fde68a"/>
+</svg>

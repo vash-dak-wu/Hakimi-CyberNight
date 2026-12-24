@@ -1,0 +1,114 @@
+{
+  "alarm_ack_general": [
+    "voice_alarm_ack_general.mp3"
+  ],
+  "alarm_checkin": [
+    "voice_checkin_working.mp3"
+  ],
+  "alarm_checkin_caught": [
+    "voice_alarm_checkin_caught.mp3"
+  ],
+  "alarm_checkin_ok": [
+    "voice_alarm_checkin_ok.mp3"
+  ],
+  "alarm_followup_2": [
+    "voice_followup_2.mp3"
+  ],
+  "alarm_followup_2_snooze": [
+    "voice_followup_2_snooze.mp3"
+  ],
+  "alarm_followup_3": [
+    "voice_followup_3_intense.mp3"
+  ],
+  "alarm_loop": [
+    "sfx_alarm_loop.wav"
+  ],
+  "alarm_pre_reminder": [
+    "voice_pre_reminder.mp3"
+  ],
+  "alarm_return_provisional": [
+    "voice_alarm_return_provisional.mp3"
+  ],
+  "alarm_return_verify": [
+    "voice_alarm_return_verify.mp3"
+  ],
+  "alarm_snooze_ok": [
+    "voice_alarm_snooze_ok.mp3"
+  ],
+  "alarm_snooze_refuse": [
+    "voice_snooze_refuse.mp3"
+  ],
+  "alarm_surprise_caught": [
+    "voice_surprise_caught.mp3"
+  ],
+  "alarm_t0": [
+    "voice_alarm_t0.mp3"
+  ],
+  "alarm_verify_passed": [
+    "voice_alarm_verify_passed.mp3"
+  ],
+  "chat_sfx": [
+    "sfx_chat_reply.wav"
+  ],
+  "click_happy": [
+    "voice_click_1.mp3",
+    "voice_click_2.mp3",
+    "voice_click_3.mp3"
+  ],
+  "greeting_rainy": [
+    "voice_greet_rainy_1.mp3",
+    "voice_greet_rainy_2.mp3",
+    "voice_greet_rainy_3.mp3"
+  ],
+  "greeting_sunny": [
+    "voice_greet_sunny_1.mp3",
+    "voice_greet_sunny_2.mp3",
+    "voice_greet_sunny_3.mp3"
+  ],
+  "hiss_429": [
+    "voice_hiss_1.mp3",
+    "voice_hiss_2.mp3",
+    "voice_hiss_3.mp3"
+  ],
+  "music_vibe": [
+    "voice_music_1.mp3",
+    "voice_music_2.mp3"
+  ],
+  "nudge_distract": [
+    "voice_nudge_distract_1.mp3",
+    "voice_nudge_distract_2.mp3",
+    "voice_nudge_distract_3.mp3",
+    "voice_nudge_distract_4.mp3"
+  ],
+  "nudge_weekend": [
+    "voice_nudge_weekend_1.mp3",
+    "voice_nudge_weekend_2.mp3",
+    "voice_nudge_weekend_3.mp3"
+  ],
+  "sfx_hiss": [
+    "sfx_hiss.wav"
+  ],
+  "sfx_music": [
+    "sfx_music.wav"
+  ],
+  "sfx_nudge": [
+    "sfx_nudge.wav"
+  ],
+  "sfx_pat": [
+    "sfx_pat.wav"
+  ],
+  "sfx_sleep": [
+    "sfx_sleep.wav"
+  ],
+  "sfx_snack": [
+    "sfx_snack.wav"
+  ],
+  "snack_sip": [
+    "voice_snack_1.mp3",
+    "voice_snack_2.mp3"
+  ],
+  "wake_sleep": [
+    "voice_wake_1.mp3",
+    "voice_wake_2.mp3"
+  ]
+}

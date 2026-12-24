@@ -1,0 +1,20 @@
+# Local secrets (chmod 600 — NEVER commit!)
+pet/config/secrets.local.json
+
+# Personal runtime state & caches
+pet/config/position.json
+pet/config/alarms.json
+pet/config/behaviors.json
+pet/config/chat.json
+pet/config/nudge.json
+pet/voices/alarm_cache/
+pet/voices/personas/
+pet/voices_edge_backup/
+
+# Build artifacts (build locally via ./scripts/build.sh)
+pet/HakimiPet.app/Contents/MacOS/HakimiPet
+pet/HakimiPet.app/Contents/_CodeSignature/
+
+# OS & temporary files
+*.part
+.DS_Store

@@ -1,0 +1,25 @@
+{
+  "activePersonaId": "tsundere_cat",
+  "brain": {
+    "baseUrl": "",
+    "maxHistoryTurns": 12,
+    "model": "gemini-3.5-flash-lite",
+    "provider": "gemini",
+    "temperature": 0.9
+  },
+  "customPersonas": [],
+  "systemPrompt": "",
+  "tts": {
+    "edgeVoice": "",
+    "fishModel": "s3-pro-free",
+    "fishReferenceId": "c681a1f17b0c41beb5aebda74a945e1b",
+    "fishSpeed": 1.08,
+    "macosPitch": 1.28,
+    "openaiTtsBaseUrl": "https://api.openai.com/v1",
+    "openaiTtsModel": "tts-1",
+    "openaiTtsVoice": "nova",
+    "provider": "fish_audio",
+    "voiceReplyMode": "always"
+  },
+  "ttsForChat": "sfx"
+}

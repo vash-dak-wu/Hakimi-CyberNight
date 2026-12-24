@@ -1,0 +1,50 @@
+{
+  "id": "showa-rain",
+  "label": "昭和夜城 · 雨",
+  "mode": "dark",
+  "seeds": {
+    "background": "#07111c",
+    "foreground": "#e6f4fc",
+    "primary": "#22d3ee",
+    "primaryForeground": "#04121c",
+    "codeForeground": "#ff66b2",
+    "sidebar": "#071522",
+    "card": "#0e1e30",
+    "homeGlow": "#06b6d444",
+    "border": "#22d3ee44",
+    "cardBorder": "#ff5ca85c",
+    "link": "#38e8ff",
+    "success": "#34d399",
+    "warning": "#ffc44d",
+    "error": "#ff5c7c",
+    "sidebarStrong": "#040d16",
+    "cardStrong": "#132840",
+    "borderStrong": "#22d3ee6e",
+    "cardBorderStrong": "#ff5ca87e"
+  },
+  "syntax": {
+    "comment": "#7898b8",
+    "punctuation": "#98b8d6",
+    "property": "#67e8f9",
+    "deleted": "#ff5c7c",
+    "inserted": "#34d399",
+    "tag": "#ff66b2",
+    "constant": "#ffc44d",
+    "number": "#fbbf24",
+    "string": "#6ee7b7",
+    "attrName": "#7dd3fc",
+    "builtin": "#22d3ee",
+    "operator": "#93c5fd",
+    "variable": "#e6f4fc",
+    "attrValue": "#fde68a",
+    "keyword": "#ff70b8",
+    "function": "#38e8ff",
+    "className": "#ffd166",
+    "regex": "#2dd4bf"
+  },
+  "wallpapers": {
+    "home": { "src": "assets/home-showa-rain.svg", "rendering": "pixelated", "opacity": 1 },
+    "chat": { "src": "assets/chat-showa-rain.png", "rendering": "pixelated", "opacity": 0.44 },
+    "chatColumn": { "src": "assets/overlay-showa-rain.svg", "rendering": "pixelated", "opacity": 0.90 }
+  }
+}

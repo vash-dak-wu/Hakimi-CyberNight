@@ -1,0 +1,50 @@
+{
+  "id": "kowloon-rain",
+  "label": "九龙夜城 · 雨",
+  "mode": "dark",
+  "seeds": {
+    "background": "#061016",
+    "foreground": "#e6f4f8",
+    "primary": "#38e8ff",
+    "primaryForeground": "#04121a",
+    "codeForeground": "#ff6699",
+    "sidebar": "#07151d",
+    "card": "#0d1f2a",
+    "homeGlow": "#06b6d444",
+    "border": "#2dd4bf46",
+    "cardBorder": "#ff4d7d5c",
+    "link": "#67e8f9",
+    "success": "#34d399",
+    "warning": "#fbbf24",
+    "error": "#ff5c7c",
+    "sidebarStrong": "#040c12",
+    "cardStrong": "#122a38",
+    "borderStrong": "#2dd4bf6e",
+    "cardBorderStrong": "#ff4d7d7e"
+  },
+  "syntax": {
+    "comment": "#7498ab",
+    "punctuation": "#95b7c9",
+    "property": "#67e8f9",
+    "deleted": "#ff5c7c",
+    "inserted": "#34d399",
+    "tag": "#ff6699",
+    "constant": "#fbbf24",
+    "number": "#f59e0b",
+    "string": "#6ee7b7",
+    "attrName": "#5eead4",
+    "builtin": "#38e8ff",
+    "operator": "#7dd3fc",
+    "variable": "#e6f4f8",
+    "attrValue": "#fde68a",
+    "keyword": "#ff709e",
+    "function": "#38e8ff",
+    "className": "#ffd166",
+    "regex": "#2dd4bf"
+  },
+  "wallpapers": {
+    "home": { "src": "assets/home-kowloon-rain.svg", "rendering": "pixelated", "opacity": 1 },
+    "chat": { "src": "assets/chat-kowloon-rain.png", "rendering": "pixelated", "opacity": 0.40 },
+    "chatColumn": { "src": "assets/overlay-kowloon-rain.svg", "rendering": "pixelated", "opacity": 0.90 }
+  }
+}

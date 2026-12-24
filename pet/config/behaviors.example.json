@@ -1,0 +1,46 @@
+{
+  "autoSyncTheme": true,
+  "bubbleDurationSec": 6.2,
+  "followAntigravity": true,
+  "language": "zh",
+  "locked": false,
+  "mode": "sunny",
+  "multiClickHissCount": 4,
+  "multiClickWindowSec": 4,
+  "rainy": {
+    "idleBubbleChance": 0.48,
+    "maxDurationSec": 14,
+    "minDurationSec": 6,
+    "weights": {
+      "begAttention": 4,
+      "musicVibe": 12,
+      "peek": 11,
+      "sideLoungeListen": 16,
+      "sleepCurl": 10,
+      "snackSip": 15,
+      "standWave": 2,
+      "stretchYawn": 6,
+      "watchTvIgnore": 24
+    }
+  },
+  "scale": 1.0,
+  "soundEnabled": true,
+  "sunny": {
+    "idleBubbleChance": 0.44,
+    "maxDurationSec": 15,
+    "minDurationSec": 7,
+    "weights": {
+      "begAttention": 5,
+      "musicVibe": 14,
+      "rest": 24,
+      "sideLoungeListen": 16,
+      "sleepCurl": 7,
+      "snackSip": 14,
+      "standWave": 12,
+      "stretchYawn": 8
+    }
+  },
+  "voiceVolume": 0.8,
+  "volume": 0.8,
+  "world": "showa"
+}

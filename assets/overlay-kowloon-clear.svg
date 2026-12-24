@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 900" preserveAspectRatio="none" shape-rendering="crispEdges">
+  <defs>
+    <linearGradient id="fadeVert" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.9"/>
+      <stop offset="68%" stop-color="#ffffff" stop-opacity="1"/>
+      <stop offset="84%" stop-color="#ffffff" stop-opacity="0.22"/>
+      <stop offset="92%" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <mask id="safeBottom"><rect x="0" y="0" width="800" height="900" fill="url(#fadeVert)"/></mask>
+  </defs>
+  <style>
+    .tw{animation:twinkle 3.2s steps(3,end) infinite}
+    .dr{animation:drift 7.2s ease-in-out infinite}
+    .ms{animation:miniShoot 10.5s linear infinite}
+    @keyframes twinkle{0%,100%{opacity:.16}50%{opacity:.95}}
+    @keyframes drift{0%,100%{transform:translateY(0px);opacity:.30}50%{transform:translateY(-9px);opacity:.85}}
+    @keyframes miniShoot{0%{transform:translate(48px,24px);opacity:0}3%{opacity:.95}14%{transform:translate(8px,76px);opacity:0}100%{transform:translate(8px,76px);opacity:0}}
+    @media (prefers-reduced-motion:reduce){.tw,.dr,.ms{animation:none!important}.ms{opacity:0}}
+  </style>
+  <g mask="url(#safeBottom)">
+    <svg x="0" y="0" width="54" height="900" viewBox="0 0 54 900" preserveAspectRatio="xMinYMin slice">
+      <g class="tw" style="animation-duration:2.8s;animation-delay:-0.2s"><rect x="20" y="68" width="2" height="10" fill="#5eead4" opacity="0.82"/><rect x="16" y="72" width="10" height="2" fill="#5eead4" opacity="0.82"/><rect x="20" y="72" width="2" height="2" fill="#ffffff"/></g>
+      <g class="tw" style="animation-duration:3.5s;animation-delay:-1.3s"><rect x="34" y="184" width="2" height="8" fill="#fbbf24" opacity="0.82"/><rect x="31" y="187" width="8" height="2" fill="#fbbf24" opacity="0.82"/><rect x="34" y="187" width="2" height="2" fill="#ffffff"/></g>
+      <g class="tw" style="animation-duration:3.1s;animation-delay:-0.7s"><rect x="14" y="334" width="2" height="10" fill="#fb7185" opacity="0.82"/><rect x="10" y="338" width="10" height="2" fill="#fb7185" opacity="0.82"/><rect x="14" y="338" width="2" height="2" fill="#ffffff"/></g>
+      <g class="tw" style="animation-duration:4.0s;animation-delay:-2.1s"><rect x="28" y="492" width="2" height="8" fill="#5eead4" opacity="0.78"/><rect x="25" y="495" width="8" height="2" fill="#5eead4" opacity="0.78"/><rect x="28" y="495" width="2" height="2" fill="#ffffff"/></g>
+      <rect class="dr" x="10" y="132" width="2" height="2" fill="#ccfbf1" style="animation-delay:-0.5s"/>
+      <rect class="dr" x="38" y="268" width="2" height="2" fill="#fde68a" style="animation-delay:-2.8s"/>
+      <rect class="dr" x="14" y="426" width="2" height="2" fill="#5eead4" style="animation-delay:-4.2s"/>
+    </svg>
+    <svg x="746" y="0" width="54" height="900" viewBox="0 0 54 900" preserveAspectRatio="xMaxYMin slice">
+      <g class="ms"><rect x="0" y="0" width="3" height="3" fill="#ffffff"/><rect x="3" y="-3" width="3" height="2" fill="#5eead4" opacity="0.88"/><rect x="6" y="-6" width="3" height="2" fill="#2dd4bf" opacity="0.55"/></g>
+      <g class="tw" style="animation-duration:3.4s;animation-delay:-0.5s"><rect x="28" y="108" width="2" height="10" fill="#5eead4" opacity="0.84"/><rect x="24" y="112" width="10" height="2" fill="#5eead4" opacity="0.84"/><rect x="28" y="112" width="2" height="2" fill="#ffffff"/></g>
+      <g class="tw" style="animation-duration:2.8s;animation-delay:-1.6s"><rect x="36" y="256" width="2" height="8" fill="#fbbf24" opacity="0.84"/><rect x="33" y="259" width="8" height="2" fill="#fbbf24" opacity="0.84"/><rect x="36" y="259" width="2" height="2" fill="#ffffff"/></g>
+      <g class="tw" style="animation-duration:3.9s;animation-delay:-0.9s"><rect x="20" y="418" width="2" height="10" fill="#fb7185" opacity="0.78"/><rect x="16" y="422" width="10" height="2" fill="#fb7185" opacity="0.78"/><rect x="20" y="422" width="2" height="2" fill="#ffffff"/></g>
+      <rect class="dr" x="16" y="176" width="2" height="2" fill="#fde68a" style="animation-delay:-1.2s"/>
+      <rect class="dr" x="38" y="346" width="2" height="2" fill="#ccfbf1" style="animation-delay:-3.5s"/>
+    </svg>
+  </g>
+</svg>
