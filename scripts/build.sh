@@ -16,8 +16,8 @@ BIN_PATH="${MACOS_DIR}/HakimiPet"
 PLIST_PATH="${CONTENTS_DIR}/Info.plist"
 
 BUNDLE_ID="${HAKIMI_BUNDLE_ID:-io.github.hakimi-cyber-night.pet}"
-APP_VERSION="1.0.0"
-BUILD_NUMBER="100"
+APP_VERSION="1.0.1"
+BUILD_NUMBER="101"
 MIN_MACOS="14.0"
 MODULE_CACHE="${TMPDIR:-/tmp}/hakimi-swift-modcache"
 

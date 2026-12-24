@@ -10,7 +10,7 @@
 
 It combines cozy 1980s Showa & Kowloon nightscapes with a Braun flip-clock smart alarm engine, 8-provider AI voice chat, independent voice/SFX volume controls, and a minimalist trilingual Control Console — **ready out of the box with zero API keys**.
 
-> ⬇️ **Direct macOS Pre-Built Download (v1.0.0 · Universal Apple Silicon & Intel · 15.3 MB)**: [Download `Hakimi-CyberNight-v1.0.0-macOS-Universal.zip`](https://github.com/vash-dak-wu/Hakimi-CyberNight/releases/download/v1.0.0/Hakimi-CyberNight-v1.0.0-macOS-Universal.zip) (unzip → right-click `Install-Hakimi.command` → Open; no Terminal or Xcode required | [All Releases](https://github.com/vash-dak-wu/Hakimi-CyberNight/releases))
+> ⬇️ **Direct macOS Pre-Built Download (v1.0.1 · Universal Apple Silicon & Intel · 15.3 MB)**: [Download `Hakimi-CyberNight-v1.0.1-macOS-Universal.zip`](https://github.com/vash-dak-wu/Hakimi-CyberNight/releases/download/v1.0.1/Hakimi-CyberNight-v1.0.1-macOS-Universal.zip) (unzip → right-click `Install-Hakimi.command` → Open; no Terminal or Xcode required | [All Releases](https://github.com/vash-dak-wu/Hakimi-CyberNight/releases))
 
 ---
 
@@ -51,7 +51,7 @@ Preview **Chinese / English / Japanese** voice output before installing (all thr
 - **Flip-clock hero**: Live countdown, due time, progress rail, and one-click `×` cancel.
 - **Quick Timers (first-class card)**: Reusable countdown presets with `+ New Timer`, inline red delete buttons, and one-click **`▶ Start`**.
 - **Scheduled Alarms (weekly or specific calendar date)**: Independent multi-switch weekday rules plus one-shot calendar dates, unified **`1 min – 30 days`** pre-reminder, inline delete, and **Pause Auto Reminders**.
-- **3-stage focus escalation + 7 matched reaction voices**: `Return to Work` triggers random check-ins, 15m follow-up checks, and Stage-3 verification; `General` finishes on click.
+- **Unified alarm model + adaptive popup + 7 reaction voices**: No redundant `Return to Work / General` split — set `Repeat` or `Verify` to `0` to turn off. Ringing popups show 2 buttons (`Got it` / `Snooze…`) when checks are off and 3 buttons (`I'm back` / `Snooze…` / `End`) when checks are enabled.
 - **Independent Voice & SFX Volume (`0%–100%`) + Quiet-Hours Silence**: Control voice clips/TTS and chimes/alarm loops separately (`0%` mutes audio while keeping bubbles). Startup, theme switches, and non-override wake catch-ups stay silent during quiet hours.
 
 ### 4. 8-Provider LLM Dropdown + 4-in-1 TTS + Trilingual Console
@@ -87,7 +87,7 @@ To turn Hakimi into a **completely different character** (e.g., Gentle Senior, S
 
 ### Option A: One-Click macOS Download (Recommended, No Terminal or Xcode)
 Includes a pre-built **Universal Binary (Apple Silicon M1–M4 & Intel)** for `macOS 14.0+`:
-1. [Direct download **`Hakimi-CyberNight-v1.0.0-macOS-Universal.zip`** (15.3 MB)](https://github.com/vash-dak-wu/Hakimi-CyberNight/releases/download/v1.0.0/Hakimi-CyberNight-v1.0.0-macOS-Universal.zip) (or browse [GitHub Releases](https://github.com/vash-dak-wu/Hakimi-CyberNight/releases/latest)) and unzip it in Finder.
+1. [Direct download **`Hakimi-CyberNight-v1.0.1-macOS-Universal.zip`** (15.3 MB)](https://github.com/vash-dak-wu/Hakimi-CyberNight/releases/download/v1.0.1/Hakimi-CyberNight-v1.0.1-macOS-Universal.zip) (or browse [GitHub Releases](https://github.com/vash-dak-wu/Hakimi-CyberNight/releases/latest)) and unzip it in Finder.
 2. **Right-click `Install-Hakimi.command` → Open** (if macOS Gatekeeper warns on an ad-hoc signed open-source app, click **Open** or allow it in *System Settings → Privacy & Security*).
 3. Restart or refresh Antigravity → open **Plugins** → select **Hakimi Cyber Night** → click **Apply** on any theme preset. You can safely delete the downloaded zip and extracted folder afterwards.
 
@@ -97,7 +97,7 @@ Includes a pre-built **Universal Binary (Apple Silicon M1–M4 & Intel)** for `m
    git clone https://github.com/vash-dak-wu/Hakimi-CyberNight.git
    cd Hakimi-CyberNight
 
-   # Links into Antigravity plugins, builds HakimiPet.app, runs 36 self-tests, and starts LaunchAgent
+   # Links into Antigravity plugins, builds HakimiPet.app, runs 42 self-tests, and starts LaunchAgent
    ./scripts/install.sh
    ```
 2. **Activate a Theme in Antigravity**: Restart or refresh Antigravity → open **Plugins** → select **Hakimi Cyber Night** → click **Apply** on any of the 4 theme presets (Showa Clear/Rain or Kowloon Clear/Rain).
@@ -115,7 +115,7 @@ git clone https://github.com/vash-dak-wu/Hakimi-CyberNight.git "%USERPROFILE%\.g
 ./scripts/build.sh
 HAKIMI_UNIVERSAL=1 ./scripts/build.sh
 
-# Run built-in 36-check verification suite
+# Run built-in 42-check verification suite
 ./pet/HakimiPet.app/Contents/MacOS/HakimiPet --verify-v8
 ```
 
@@ -157,9 +157,9 @@ Template: `pet/config/secrets.example.json`.
 ### Step 3: Scheduled Alarm & Unified 30-Day Pre-Reminder Editor
 ![Scheduled Alarm Editor Visual Guide](./docs/images/guide_03_alarm_editor.png)
 - **① Schedule Mode**: Switch between weekly recurrence and specific calendar date.
-- **② Date & Ring Time**: Pick the target date/weekdays and ring time.
-- **③ Type & Pre-Reminder**: `Return to Work` includes check-ins while `General` completes on click; unified `1 min – 30 days` pre-reminder.
-- **④ Follow-Up & Quiet Hours**: Configure follow-up interval, snooze cap (or unlimited), and quiet-hours override.
+- **② Date & Direct Numeric Ring Time**: Pick the target date/weekdays and type hour `0–23` / minute `0–59` directly with live validation.
+- **③ Pre-Reminder**: Unified `1 min – 30 days` direct numeric input (minutes / hours / days).
+- **④ Repeat, Check-Ins & Quiet Hours**: Set repeat interval (`0 = Off`), snooze cap (or unlimited), independent check-in toggles, and quiet-hours override.
 
 ### Step 4: 8-Provider LLM & 4-in-1 TTS Engine (Tab 2)
 ![API and Voice Tab Visual Guide](./docs/images/guide_04_tab2_api.png)

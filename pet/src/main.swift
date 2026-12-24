@@ -612,7 +612,7 @@ final class HakimiAppDelegate: NSObject, NSApplicationDelegate {
             id: "preset_focus_42",
             name: "深度专注测试",
             icon: "",
-            defaultKind: .returnWork,
+            defaultKind: nil,
             defaultDurationMin: 42,
             defaultLabel: "回来继续写代码",
             preReminderEnabled: true,
@@ -649,7 +649,7 @@ final class HakimiAppDelegate: NSObject, NSApplicationDelegate {
         assert(presetRec.preReminderEnabled && presetRec.preReminderMinutes == 10 && !presetRec.preReminderFired)
         assert(presetRec.followUpIntervalMin == 7 && presetRec.maxFollowUps == 4 && presetRec.maxSnoozeMinutes == 20)
         assert(presetRec.enableRandomCheckIn == true && presetRec.enableSurpriseCheck == false)
-        assert(presetRec.quietHoursOverride == true && presetRec.toneStyle == .firmStrict)
+        assert(presetRec.quietHoursOverride == true)
         // Missing preset fails cleanly without corrupting activeModeId
         let badRes = engV123.createAlarmFromPreset(modeId: "nonexistent_preset_id", now: testNow)
         if case .success = badRes { fatalError("Expected missing preset to fail!") }
@@ -886,7 +886,172 @@ final class HakimiAppDelegate: NSObject, NSApplicationDelegate {
             }
         }
 
-        print("HAKIMI v1.4.0 SELF-VERIFICATION PASSED 100%! (36/36)")
+        // 37. v1.4.1 Direct numeric time input validator & 1-180m snooze lower bound
+        assert(AlarmTimeValidator.validateClockTime(hourText: "0", minuteText: "0") != nil)
+        assert(AlarmTimeValidator.validateClockTime(hourText: "09", minuteText: "05") != nil)
+        assert(AlarmTimeValidator.validateClockTime(hourText: "23", minuteText: "59") != nil)
+        assert(AlarmTimeValidator.validateClockTime(hourText: "24", minuteText: "00") == nil)
+        assert(AlarmTimeValidator.validateClockTime(hourText: "30", minuteText: "15") == nil)
+        assert(AlarmTimeValidator.validateClockTime(hourText: "12", minuteText: "60") == nil)
+        assert(AlarmTimeValidator.validateClockTime(hourText: "", minuteText: "00") == nil)
+        assert(AlarmTimeValidator.validateClockTime(hourText: "ab", minuteText: "10") == nil)
+        assert(AlarmTimeValidator.validateClockTime(hourText: "-1", minuteText: "00") == nil)
+        assert(AlarmTimeValidator.parseInt("1", in: 1...60) == 1)
+        assert(AlarmTimeValidator.parseInt("60", in: 1...60) == 60)
+        assert(AlarmTimeValidator.parseInt("0", in: 1...60) == nil)
+        assert(AlarmTimeValidator.parseInt("61", in: 1...60) == nil)
+        assert(AlarmTimeValidator.parseInt("", in: 1...60) == nil)
+        assert(AlarmTimeValidator.parseInt("12a", in: 1...60) == nil)
+        assert(AlarmTimeValidator.isValidQuietHours(""))
+        assert(AlarmTimeValidator.isValidQuietHours("23:30-09:00"))
+        assert(!AlarmTimeValidator.isValidQuietHours("30:00-09:00"))
+        assert(!AlarmTimeValidator.isValidQuietHours("23:60-09:00"))
+        var shortCapMode = eng.activeMode
+        shortCapMode.maxSnoozeMinutes = 2
+        eng.saveMode(shortCapMode)
+        assert(eng.data.alarmModes.first(where: { $0.id == shortCapMode.id })?.maxSnoozeMinutes == 2)
+
+        // 38. v1.4.2 Unified alarm: followUpIntervalMin == 0 fires Stage 1 once & snoozing twice stays Stage 1 (Trap 1)
+        let tmpV142A = URL(fileURLWithPath: "/tmp/hakimi_selftest_v142_fup0.json")
+        try? FileManager.default.removeItem(at: tmpV142A)
+        let engFup0 = AlarmEngine(storeURL: tmpV142A, legacyNudgeConfig: .default)
+        var singleRingMode = engFup0.activeMode
+        singleRingMode.followUpIntervalMin = 0
+        singleRingMode.followUpEnabled = false
+        singleRingMode.stage3VerifyMin = 0
+        singleRingMode.enableRandomCheckIn = false
+        singleRingMode.enableSurpriseCheck = false
+        singleRingMode.maxSnoozeMinutes = 0
+        engFup0.saveMode(singleRingMode)
+        let t0Base = Date()
+        guard case .success(let fupRec) = engFup0.createAlarm(label: "喝水", delayMin: 5, atHHMM: nil, source: "manual", now: t0Base) else {
+            fatalError("Failed creating followUp=0 alarm")
+        }
+        assert(fupRec.followUpIntervalMin == 0 && fupRec.followUpEnabled == false)
+        assert(fupRec.hasActiveChecksNow == false && fupRec.hasAnyPostAckCheck == false)
+        engFup0.tick(antigravityIsActive: false, antigravityIsRunning: true, now: t0Base.addingTimeInterval(5 * 60 + 2))
+        let firedRec = engFup0.data.alarms.first(where: { $0.id == fupRec.id })!
+        assert(firedRec.nextFollowUpAt == nil && firedRec.escalationStep == 1)
+        engFup0.tick(antigravityIsActive: false, antigravityIsRunning: true, now: t0Base.addingTimeInterval(35 * 60))
+        let stillStage1 = engFup0.data.alarms.first(where: { $0.id == fupRec.id })!
+        assert(stillStage1.escalationStep == 1 && stillStage1.nextFollowUpAt == nil)
+        if case .ok(let sn1, _) = engFup0.snoozeAlarm(id: fupRec.id, minutes: 5) {
+            assert(sn1.escalationStep == 1)
+        } else { fatalError("Expected snooze 1 to succeed") }
+        if case .ok(let sn2, _) = engFup0.snoozeAlarm(id: fupRec.id, minutes: 5) {
+            assert(sn2.escalationStep == 1)
+        } else { fatalError("Expected snooze 2 to succeed") }
+        try? FileManager.default.removeItem(at: tmpV142A)
+
+        // 39. v1.4.2 Unified alarm: stage3VerifyMin == 0 falls through to check-ins or completes immediately (Trap 3)
+        let tmpV142B = URL(fileURLWithPath: "/tmp/hakimi_selftest_v142_s3v0.json")
+        try? FileManager.default.removeItem(at: tmpV142B)
+        let engS3 = AlarmEngine(storeURL: tmpV142B, legacyNudgeConfig: .default)
+        var s3WithChecks = engS3.activeMode
+        s3WithChecks.followUpIntervalMin = 2
+        s3WithChecks.followUpEnabled = true
+        s3WithChecks.stage3VerifyMin = 0
+        s3WithChecks.enableRandomCheckIn = true
+        s3WithChecks.enableSurpriseCheck = true
+        engS3.saveMode(s3WithChecks)
+        guard case .success(let s3ChkRec) = engS3.createAlarm(label: "Stage3有抽查", delayMin: 5, atHHMM: nil, source: "manual") else {
+            fatalError("Failed creating Stage3-with-checks alarm")
+        }
+        _ = engS3.snoozeAlarm(id: s3ChkRec.id, minutes: 1) // step 2
+        _ = engS3.snoozeAlarm(id: s3ChkRec.id, minutes: 1) // step 3
+        engS3.tick(antigravityIsActive: false, antigravityIsRunning: true, now: Date().addingTimeInterval(120))
+        let ackChk = engS3.acknowledgeReturn(id: s3ChkRec.id)!
+        assert(ackChk.status == .provisionalWorking)
+
+        var s3NoChecks = engS3.activeMode
+        s3NoChecks.stage3VerifyMin = 0
+        s3NoChecks.enableRandomCheckIn = false
+        s3NoChecks.enableSurpriseCheck = false
+        engS3.saveMode(s3NoChecks)
+        guard case .success(let s3PlainRec) = engS3.createAlarm(label: "Stage3无抽查", delayMin: 5, atHHMM: nil, source: "manual") else {
+            fatalError("Failed creating Stage3-no-checks alarm")
+        }
+        _ = engS3.snoozeAlarm(id: s3PlainRec.id, minutes: 1) // step 2
+        _ = engS3.snoozeAlarm(id: s3PlainRec.id, minutes: 1) // step 3
+        engS3.tick(antigravityIsActive: false, antigravityIsRunning: true, now: Date().addingTimeInterval(120))
+        let ackPlain = engS3.acknowledgeReturn(id: s3PlainRec.id)!
+        assert(ackPlain.status == .acknowledged)
+        try? FileManager.default.removeItem(at: tmpV142B)
+
+        // 40. v1.4.2 Zero-check alarm acks immediately & does NOT hang in .provisionalWorking on early AG focus (Trap 4)
+        let tmpV142C = URL(fileURLWithPath: "/tmp/hakimi_selftest_v142_zchk.json")
+        try? FileManager.default.removeItem(at: tmpV142C)
+        let engZC = AlarmEngine(storeURL: tmpV142C, legacyNudgeConfig: .default)
+        let zcBase = Date()
+        guard case .success(let zcRec) = engZC.createAlarm(label: "关火", delayMin: 5, atHHMM: nil, source: "llm", simpleOverride: true, now: zcBase) else {
+            fatalError("Failed creating zero-check alarm")
+        }
+        assert(zcRec.hasActiveChecksNow == false && zcRec.hasAnyPostAckCheck == false)
+        assert(zcRec.followUpIntervalMin == 0 && zcRec.stage3VerifyMin == 0)
+        engZC.tick(antigravityIsActive: true, antigravityIsRunning: true, now: zcBase.addingTimeInterval(5 * 60 + 2))
+        let zcAfterTick = engZC.data.alarms.first(where: { $0.id == zcRec.id })!
+        assert(zcAfterTick.status != .provisionalWorking)
+        let zcAcked = engZC.acknowledgeReturn(id: zcRec.id)!
+        assert(zcAcked.status == .acknowledged)
+        try? FileManager.default.removeItem(at: tmpV142C)
+
+        // 41. v1.4.2 Scheduled zero-check rule does NOT inherit activeMode.stage3VerifyMin (Trap 2)
+        let tmpV142D = URL(fileURLWithPath: "/tmp/hakimi_selftest_v142_sched.json")
+        try? FileManager.default.removeItem(at: tmpV142D)
+        let engSD = AlarmEngine(storeURL: tmpV142D, legacyNudgeConfig: .default)
+        var heavyMode = engSD.activeMode
+        heavyMode.stage3VerifyMin = 12
+        heavyMode.followUpIntervalMin = 5
+        heavyMode.enableRandomCheckIn = true
+        heavyMode.enableSurpriseCheck = true
+        engSD.saveMode(heavyMode)
+        let plainSched = ScheduledAlarmRule(
+            id: "test_sched_zero_checks", label: "交周报", timeHHMM: "16:00", weekdays: [], enabled: true,
+            kind: nil, preReminderEnabled: false, preReminderMinutes: 0,
+            followUpEnabled: false, followUpIntervalMin: 0, maxFollowUps: 0, maxSnoozeMinutes: 0,
+            enableRandomCheckIn: false, enableSurpriseCheck: false, quietHoursOverride: true,
+            lastTriggeredDateKey: nil, specificDateYMD: "2026-12-29", lastPreReminderDateKey: nil
+        )
+        engSD.saveScheduledRule(plainSched)
+        let sdCal = Calendar(identifier: .gregorian)
+        let sdTick = sdCal.date(from: DateComponents(year: 2026, month: 12, day: 29, hour: 15, minute: 55))!
+        engSD.tick(antigravityIsActive: false, antigravityIsRunning: true, now: sdTick)
+        let matRule = engSD.data.alarms.first(where: { $0.label == "交周报" })!
+        assert(matRule.stage3VerifyMin == 0 && matRule.hasActiveChecksNow == false)
+        try? FileManager.default.removeItem(at: tmpV142D)
+
+        // 42. v1.4.2 Legacy schemaVersion 2 JSON migrates cleanly to schemaVersion 3
+        let tmpV142E = URL(fileURLWithPath: "/tmp/hakimi_selftest_v142_mig.json")
+        let legacyAlarmJSON = """
+        {
+          "schemaVersion": 2,
+          "activeModeId": "mode_power_nap",
+          "alarmModes": [{
+            "id": "mode_power_nap", "name": "午休小憩", "icon": "", "defaultKind": "general",
+            "defaultDurationMin": 25, "defaultLabel": "午休结束",
+            "preReminderEnabled": true, "preReminderMinutes": 15,
+            "followUpEnabled": true, "followUpIntervalMin": 5, "maxFollowUps": 2,
+            "afterMaxMode": "loop_stage3", "maxSnoozeMinutes": 10, "provisionalFocusSec": 180,
+            "enableRandomCheckIn": true, "enableSurpriseCheck": true,
+            "surpriseCheckDelayMin": 15, "surpriseIdleThresholdSec": 180,
+            "stage3VerifyMin": 5, "stage3VerifyIdleThresholdSec": 120,
+            "pauseFollowUpIfMacIdleMin": 10, "quietHoursOverride": false,
+            "distractionAwayMin": 0, "scheduledTimes": [], "toneStyle": "gentle_wake"
+          }],
+          "alarms": [], "scheduledRules": [], "recentHistory": [],
+          "quietHours": "23:30-09:00", "backgroundSchedulesPaused": false, "quitPolicy": "silence_and_pause"
+        }
+        """
+        try? Data(legacyAlarmJSON.utf8).write(to: tmpV142E)
+        let engMig = AlarmEngine(storeURL: tmpV142E, legacyNudgeConfig: .default)
+        assert(engMig.data.schemaVersion == 3)
+        let migNap = engMig.data.alarmModes.first(where: { $0.id == "mode_power_nap" })!
+        assert(engMig.data.alarmModes.count == 1 && migNap.defaultLabel == "午休结束")
+        assert(migNap.stage3VerifyMin == 0 && migNap.enableRandomCheckIn == false && migNap.enableSurpriseCheck == false)
+        assert(migNap.followUpIntervalMin == 0 && migNap.maxSnoozeMinutes == 0)
+        try? FileManager.default.removeItem(at: tmpV142E)
+
+        print("HAKIMI v1.4.2 SELF-VERIFICATION PASSED 100%! (42/42)")
     }
 
     /// Offline Retina renderer for the 5 clean Visual User Guide base screenshots (2x or 3x scale).
@@ -998,7 +1163,7 @@ final class HakimiAppDelegate: NSObject, NSApplicationDelegate {
         previewBridge.activeAlarms = [
             AlarmRecord(
                 id: "guide_alm_1", label: "吃饭", source: "manual", modeId: "mode_gaming_break",
-                kind: .returnWork, status: .scheduled, createdAt: now.addingTimeInterval(-900),
+                kind: nil, status: .scheduled, createdAt: now.addingTimeInterval(-900),
                 triggerAt: now.addingTimeInterval(25 * 60 + 18),
                 preReminderEnabled: true, preReminderMinutes: 15, preReminderFired: false,
                 followUpEnabled: true, followUpIntervalMin: 8, maxFollowUps: 2, escalationStep: 1,
@@ -1013,15 +1178,15 @@ final class HakimiAppDelegate: NSObject, NSApplicationDelegate {
         previewBridge.scheduledRules = [
             ScheduledAlarmRule(
                 id: "sched_mon_wed_fri", label: "周中回神提醒", timeHHMM: "15:30", weekdays: [2, 4, 6], enabled: true,
-                kind: .returnWork, preReminderEnabled: true, preReminderMinutes: 15,
+                kind: nil, preReminderEnabled: true, preReminderMinutes: 15,
                 followUpEnabled: true, followUpIntervalMin: 8, maxFollowUps: 2, maxSnoozeMinutes: 15,
                 enableRandomCheckIn: true, enableSurpriseCheck: true, quietHoursOverride: true,
                 lastTriggeredDateKey: nil, specificDateYMD: nil, lastPreReminderDateKey: nil
             ),
             ScheduledAlarmRule(
                 id: "guide_cal_1", label: "项目里程碑评审", timeHHMM: "14:00", weekdays: [], enabled: true,
-                kind: .general, preReminderEnabled: true, preReminderMinutes: 120,
-                followUpEnabled: false, followUpIntervalMin: 5, maxFollowUps: 0, maxSnoozeMinutes: 15,
+                kind: nil, preReminderEnabled: true, preReminderMinutes: 120,
+                followUpEnabled: false, followUpIntervalMin: 0, maxFollowUps: 0, maxSnoozeMinutes: 0,
                 enableRandomCheckIn: false, enableSurpriseCheck: false, quietHoursOverride: true,
                 lastTriggeredDateKey: nil, specificDateYMD: "2026-12-30", lastPreReminderDateKey: nil
             )
@@ -1060,8 +1225,8 @@ final class HakimiAppDelegate: NSObject, NSApplicationDelegate {
         // 3) raw_03_alarm_editor.png — ScheduledAlarmEditorSheet showing Calendar DatePicker + [ 2 ] [ 小时 ▾ ] 前
         let editorRule = ScheduledAlarmRule(
             id: "guide_cal_editor", label: "项目里程碑评审", timeHHMM: "14:00", weekdays: [], enabled: true,
-            kind: .general, preReminderEnabled: true, preReminderMinutes: 120,
-            followUpEnabled: true, followUpIntervalMin: 8, maxFollowUps: 2, maxSnoozeMinutes: 15,
+            kind: nil, preReminderEnabled: true, preReminderMinutes: 120,
+            followUpEnabled: false, followUpIntervalMin: 0, maxFollowUps: 0, maxSnoozeMinutes: 0,
             enableRandomCheckIn: false, enableSurpriseCheck: false, quietHoursOverride: true,
             lastTriggeredDateKey: nil, specificDateYMD: "2026-12-30", lastPreReminderDateKey: nil
         )
@@ -1234,7 +1399,7 @@ final class HakimiAppDelegate: NSObject, NSApplicationDelegate {
         previewBridge.activeAlarms = [
             AlarmRecord(
                 id: "v132_alm_1", label: "吃饭", source: "manual", modeId: "mode_gaming_break",
-                kind: .returnWork, status: .scheduled, createdAt: now.addingTimeInterval(-900),
+                kind: nil, status: .scheduled, createdAt: now.addingTimeInterval(-900),
                 triggerAt: now.addingTimeInterval(25 * 60 + 18),
                 preReminderEnabled: true, preReminderMinutes: 15, preReminderFired: false,
                 followUpEnabled: true, followUpIntervalMin: 8, maxFollowUps: 2, escalationStep: 1,
@@ -1249,15 +1414,15 @@ final class HakimiAppDelegate: NSObject, NSApplicationDelegate {
         previewBridge.scheduledRules = [
             ScheduledAlarmRule(
                 id: "sched_mon_wed_fri", label: "周中回神提醒", timeHHMM: "15:30", weekdays: [2, 4, 6], enabled: true,
-                kind: .returnWork, preReminderEnabled: true, preReminderMinutes: 15,
+                kind: nil, preReminderEnabled: true, preReminderMinutes: 15,
                 followUpEnabled: true, followUpIntervalMin: 8, maxFollowUps: 2, maxSnoozeMinutes: 15,
                 enableRandomCheckIn: true, enableSurpriseCheck: true, quietHoursOverride: true,
                 lastTriggeredDateKey: nil, specificDateYMD: nil, lastPreReminderDateKey: nil
             ),
             ScheduledAlarmRule(
                 id: "v132_cal_1", label: "项目里程碑评审", timeHHMM: "14:00", weekdays: [], enabled: true,
-                kind: .general, preReminderEnabled: true, preReminderMinutes: 120,
-                followUpEnabled: false, followUpIntervalMin: 5, maxFollowUps: 0, maxSnoozeMinutes: 15,
+                kind: nil, preReminderEnabled: true, preReminderMinutes: 120,
+                followUpEnabled: false, followUpIntervalMin: 0, maxFollowUps: 0, maxSnoozeMinutes: 0,
                 enableRandomCheckIn: false, enableSurpriseCheck: false, quietHoursOverride: true,
                 lastTriggeredDateKey: nil, specificDateYMD: "2026-12-30", lastPreReminderDateKey: nil
             )
@@ -1415,7 +1580,7 @@ final class HakimiAppDelegate: NSObject, NSApplicationDelegate {
         }
 
         renderPetHitTest(filename: "v10_hittest_idle.png", lang: .zh, bubbleText: nil, actionMode: .none)
-        renderPetHitTest(filename: "v10_hittest_bubble_en.png", lang: .en, bubbleText: "Time's up! Ready to jump back into Antigravity?", actionMode: .alarmRinging(isGeneral: false))
+        renderPetHitTest(filename: "v10_hittest_bubble_en.png", lang: .en, bubbleText: "Time's up! Ready to jump back into Antigravity?", actionMode: .alarmRinging(hasPostAckChecks: true))
 
         // 2) Chat Bar in EN & JA
         let chatCtrl = HakimiChatPanelController()
@@ -1476,7 +1641,7 @@ final class HakimiAppDelegate: NSObject, NSApplicationDelegate {
             activeBubbleAlarmId = rec.id
             activeCheckInAlarmId = nil
             popAcrossAppsIfNeeded(duration: loopMusic ? 600.0 : 22.0)
-            petView.bubbleActionMode = .alarmRinging(isGeneral: rec.kind == .general)
+            petView.bubbleActionMode = .alarmRinging(hasPostAckChecks: rec.hasActiveChecksNow)
             let pose: PetState = (stage >= 3) ? .hiss : (stage == 2 ? .begAttention : .standWave)
             petView.hissTimer = (stage >= 3) ? 600.0 : 0
 
@@ -2381,11 +2546,11 @@ final class HakimiAppDelegate: NSObject, NSApplicationDelegate {
                 : (matched ?? "哼哼，算你老实～过会儿本大小姐还要再来突击检查一次哦✨")
             setState(.standWave, showBubble: true, customText: msg)
 
-        case .alarmRinging(let isGeneral):
+        case .alarmRinging(let hasPostAckChecks):
             let aid = explicitAlarmId ?? activeBubbleAlarmId
             clearActiveBubbleActions(dismissPanelIfAway: false)
-            if !isGeneral { activateAntigravityApp() }
-            if let updated = alarmEngine.acknowledgeReturn(id: aid, explicitGeneralDone: isGeneral) {
+            if hasPostAckChecks { activateAntigravityApp() }
+            if let updated = alarmEngine.acknowledgeReturn(id: aid, explicitGeneralDone: !hasPostAckChecks) {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) { [weak self] in
                     guard let self = self else { return }
                     let curLang = self.behavior.resolvedLanguage

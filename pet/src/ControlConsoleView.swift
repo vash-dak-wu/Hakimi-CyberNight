@@ -1511,17 +1511,18 @@ private struct CalmAlarmsTabView: View {
     private func makeDraftScheduledRule() -> ScheduledAlarmRule {
         let base = activeMode
         let nextHour = (Calendar.current.component(.hour, from: Date()) + 1) % 24
+        let fup = base?.followUpIntervalMin ?? 8
         return ScheduledAlarmRule(
             id: "sched_\(UUID().uuidString.prefix(8).lowercased())",
-            label: base.map { L10n.modeDefaultLabel($0, lang) } ?? L10n.alarmKind(.returnWork, lang),
+            label: base.map { L10n.modeDefaultLabel($0, lang) } ?? L10n.t(lang, "提醒", "Reminder", "リマインダー"),
             timeHHMM: String(format: "%02d:00", nextHour),
             weekdays: [2, 3, 4, 5, 6], // Mon-Fri default
             enabled: true,
-            kind: base?.defaultKind ?? .returnWork,
+            kind: nil,
             preReminderEnabled: base?.preReminderEnabled ?? true,
             preReminderMinutes: base?.preReminderMinutes ?? 15,
-            followUpEnabled: base?.followUpEnabled ?? true,
-            followUpIntervalMin: base?.followUpIntervalMin ?? 8,
+            followUpEnabled: fup > 0,
+            followUpIntervalMin: fup,
             maxFollowUps: base?.maxFollowUps ?? 2,
             maxSnoozeMinutes: base?.maxSnoozeMinutes ?? 15,
             enableRandomCheckIn: base?.enableRandomCheckIn ?? true,
@@ -1536,9 +1537,9 @@ private struct CalmAlarmsTabView: View {
             id: "custom_\(UUID().uuidString.prefix(6).lowercased())",
             name: L10n.newMode(lang),
             icon: "",
-            defaultKind: .returnWork,
+            defaultKind: nil,
             defaultDurationMin: 25,
-            defaultLabel: L10n.alarmKind(.returnWork, lang),
+            defaultLabel: L10n.t(lang, "提醒", "Reminder", "リマインダー"),
             preReminderEnabled: true,
             preReminderMinutes: 15,
             followUpEnabled: true,
@@ -1562,11 +1563,74 @@ private struct CalmAlarmsTabView: View {
     }
 }
 
+// MARK: - Direct Numeric Time Input & Strict Validation
+
+enum AlarmTimeValidator {
+    static func parseInt(_ raw: String, in range: ClosedRange<Int>) -> Int? {
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, trimmed.allSatisfy({ $0.isASCII && $0.isNumber }), let val = Int(trimmed) else {
+            return nil
+        }
+        return range.contains(val) ? val : nil
+    }
+
+    static func validateClockTime(hourText: String, minuteText: String) -> (hour: Int, minute: Int)? {
+        guard let h = parseInt(hourText, in: 0...23),
+              let m = parseInt(minuteText, in: 0...59) else {
+            return nil
+        }
+        return (h, m)
+    }
+
+    static func isValidQuietHours(_ raw: String) -> Bool {
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmed.isEmpty { return true }
+        let parts = trimmed.split(separator: "-", omittingEmptySubsequences: false)
+        guard parts.count == 2 else { return false }
+        let lhs = parts[0].trimmingCharacters(in: .whitespaces).split(separator: ":", omittingEmptySubsequences: false)
+        let rhs = parts[1].trimmingCharacters(in: .whitespaces).split(separator: ":", omittingEmptySubsequences: false)
+        guard lhs.count == 2, rhs.count == 2 else { return false }
+        return validateClockTime(hourText: String(lhs[0]), minuteText: String(lhs[1])) != nil
+            && validateClockTime(hourText: String(rhs[0]), minuteText: String(rhs[1])) != nil
+    }
+}
+
+private let alarmErrorColor = Color(red: 0.95, green: 0.35, blue: 0.35)
+
+struct CalmNumericField: View {
+    let placeholder: String
+    @Binding var text: String
+    let isInvalid: Bool
+    var width: CGFloat = 68
+    let theme: CalmTheme
+
+    var body: some View {
+        TextField(placeholder, text: $text)
+            .textFieldStyle(.plain)
+            .font(.system(size: 12, weight: .medium, design: .monospaced))
+            .foregroundStyle(theme.primary)
+            .multilineTextAlignment(.center)
+            .frame(width: width, height: 26)
+            .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(theme.field))
+            .overlay(
+                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                    .stroke(isInvalid ? alarmErrorColor : theme.hairline, lineWidth: isInvalid ? 1.1 : 0.7)
+            )
+    }
+}
+
 // MARK: - Modal Sheets (Mode Editor / Quiet Hours / History / Add Voice Line)
 
 struct ModeEditorSheet: View {
     @State var draft: AlarmModePreset
     @State private var lastFiniteCap: Int
+    @State private var durationText: String
+    @State private var followUpText: String
+    @State private var maxSnoozeText: String
+    @State private var stage3VerifyText: String
+    @State private var awayTriggerText: String
+    @State private var preReminderValid: Bool = true
+    @State private var saveError: String? = nil
     let allModes: [AlarmModePreset]
     let isExisting: Bool
     let canDelete: Bool
@@ -1593,8 +1657,14 @@ struct ModeEditorSheet: View {
         onTestRing: @escaping (String) -> Void,
         onCancel: @escaping () -> Void
     ) {
+        let initCap = initialMode.maxSnoozeMinutes > 0 ? max(1, min(180, initialMode.maxSnoozeMinutes)) : 15
         _draft = State(initialValue: initialMode)
-        _lastFiniteCap = State(initialValue: initialMode.maxSnoozeMinutes > 0 ? initialMode.maxSnoozeMinutes : 15)
+        _lastFiniteCap = State(initialValue: initCap)
+        _durationText = State(initialValue: "\(max(1, min(1440, initialMode.defaultDurationMin)))")
+        _followUpText = State(initialValue: "\(max(0, min(60, initialMode.followUpIntervalMin)))")
+        _maxSnoozeText = State(initialValue: "\(initCap)")
+        _stage3VerifyText = State(initialValue: "\(max(0, min(60, initialMode.stage3VerifyMin)))")
+        _awayTriggerText = State(initialValue: "\(max(0, min(240, initialMode.distractionAwayMin)))")
         self.allModes = allModes
         self.isExisting = isExisting
         self.canDelete = canDelete
@@ -1606,6 +1676,10 @@ struct ModeEditorSheet: View {
         self.onDelete = onDelete
         self.onTestRing = onTestRing
         self.onCancel = onCancel
+    }
+
+    private var activeFollowUpMin: Int {
+        AlarmTimeValidator.parseInt(followUpText, in: 0...60) ?? 0
     }
 
     var body: some View {
@@ -1633,108 +1707,106 @@ struct ModeEditorSheet: View {
                     formRow(L10n.fieldDefaultLabel(lang)) {
                         CalmTextField(placeholder: L10n.fieldDefaultLabel(lang), text: $draft.defaultLabel, theme: theme)
                     }
-                    formRow(L10n.fieldType(lang), hint: L10n.hintAlarmType(lang)) {
-                        CalmSegmented(
-                            items: [(.returnWork, L10n.alarmKind(.returnWork, lang)), (.general, L10n.alarmKind(.general, lang))],
-                            selection: $draft.defaultKind,
-                            theme: theme
-                        )
-                    }
                     HStack(alignment: .top, spacing: 12) {
                         Text(L10n.fieldPreReminder(lang))
                             .font(.system(size: 11.5))
                             .foregroundStyle(theme.secondary)
-                            .frame(width: 126, alignment: .leading)
+                            .frame(width: 132, alignment: .leading)
                             .padding(.top, 3)
 
                         GoogleCalendarPreReminderRow(
                             enabled: $draft.preReminderEnabled,
                             minutes: $draft.preReminderMinutes,
+                            isValid: $preReminderValid,
                             allowDays: true,
                             targetDate: nil,
                             theme: theme,
                             lang: lang
                         )
                     }
-                    formRow(L10n.fieldDefaultDuration(lang)) { stepperRow($draft.defaultDurationMin, range: 1...480) }
-                    formRow(L10n.fieldFollowUp(lang), hint: L10n.hintFollowUp(lang)) { stepperRow($draft.followUpIntervalMin, range: 1...60) }
+                    formRow(L10n.fieldDefaultDuration(lang)) {
+                        numericInputRow(text: $durationText, range: 1...1440, placeholder: "60") { val in
+                            draft.defaultDurationMin = val
+                        }
+                    }
+                    formRow(L10n.fieldFollowUp(lang), hint: L10n.hintFollowUp(lang)) {
+                        numericInputRow(text: $followUpText, range: 0...60, placeholder: "0", suffix: L10n.zeroMeansOffHint(lang)) { val in
+                            draft.followUpIntervalMin = val
+                            draft.followUpEnabled = (val > 0)
+                        }
+                    }
 
-                    // Flexible Snooze Cap: 5-180 min OR Unlimited (0)
+                    // Flexible Snooze Cap: 1-180 min OR Unlimited (0)
                     formRow(L10n.fieldMaxSnooze(lang), hint: L10n.hintSnoozeCap(lang)) {
-                        HStack(spacing: 10) {
-                            if draft.maxSnoozeMinutes == 0 {
-                                Text(L10n.unlimited(lang))
-                                    .font(.system(size: 12, weight: .medium))
-                                    .foregroundStyle(theme.accent)
-                            } else {
-                                Text("\(draft.maxSnoozeMinutes)")
-                                    .font(.system(size: 12, weight: .medium, design: .monospaced))
-                                    .foregroundStyle(theme.primary)
-                                    .frame(minWidth: 28, alignment: .leading)
-                                Stepper(
-                                    "",
-                                    value: Binding(
-                                        get: { max(5, min(180, draft.maxSnoozeMinutes)) },
-                                        set: {
-                                            draft.maxSnoozeMinutes = $0
-                                            lastFiniteCap = $0
+                        VStack(alignment: .leading, spacing: 4) {
+                            HStack(spacing: 10) {
+                                if draft.maxSnoozeMinutes == 0 {
+                                    Text(L10n.unlimited(lang))
+                                        .font(.system(size: 12, weight: .medium))
+                                        .foregroundStyle(theme.accent)
+                                } else {
+                                    let invalid = AlarmTimeValidator.parseInt(maxSnoozeText, in: 1...180) == nil
+                                    CalmNumericField(placeholder: "15", text: $maxSnoozeText, isInvalid: invalid, width: 68, theme: theme)
+                                        .onChange(of: maxSnoozeText) { _, newVal in
+                                            saveError = nil
+                                            if let n = AlarmTimeValidator.parseInt(newVal, in: 1...180) {
+                                                draft.maxSnoozeMinutes = n
+                                                lastFiniteCap = n
+                                            }
                                         }
-                                    ),
-                                    in: 5...180,
-                                    step: 5
-                                )
-                                .labelsHidden()
-                                .controlSize(.small)
-                            }
+                                }
 
-                            Spacer()
+                                Spacer()
 
-                            HStack(spacing: 6) {
-                                Text(L10n.unlimitedToggle(lang))
-                                    .font(.system(size: 11))
-                                    .foregroundStyle(theme.secondary)
-                                CalmSwitch(isOn: draft.maxSnoozeMinutes == 0, theme: theme) {
-                                    if draft.maxSnoozeMinutes == 0 {
-                                        draft.maxSnoozeMinutes = max(5, min(180, lastFiniteCap))
-                                    } else {
-                                        lastFiniteCap = max(5, min(180, draft.maxSnoozeMinutes))
-                                        draft.maxSnoozeMinutes = 0
+                                HStack(spacing: 6) {
+                                    Text(L10n.unlimitedToggle(lang))
+                                        .font(.system(size: 11))
+                                        .foregroundStyle(theme.secondary)
+                                    CalmSwitch(isOn: draft.maxSnoozeMinutes == 0, theme: theme) {
+                                        saveError = nil
+                                        if draft.maxSnoozeMinutes == 0 {
+                                            let restored = max(1, min(180, lastFiniteCap))
+                                            draft.maxSnoozeMinutes = restored
+                                            maxSnoozeText = "\(restored)"
+                                        } else {
+                                            if let n = AlarmTimeValidator.parseInt(maxSnoozeText, in: 1...180) {
+                                                lastFiniteCap = n
+                                            }
+                                            draft.maxSnoozeMinutes = 0
+                                        }
                                     }
                                 }
                             }
+                            if draft.maxSnoozeMinutes != 0 && AlarmTimeValidator.parseInt(maxSnoozeText, in: 1...180) == nil {
+                                Text(L10n.errIntRange(1, 180, lang))
+                                    .font(.system(size: 10.2))
+                                    .foregroundStyle(alarmErrorColor)
+                            }
                         }
                     }
 
-                    formRow(L10n.fieldStage3Verify(lang), hint: L10n.hintStage3Verify(lang)) { stepperRow($draft.stage3VerifyMin, range: 1...30) }
+                    if activeFollowUpMin > 0 {
+                        formRow(L10n.fieldAfterMax(lang), hint: L10n.hintAfterMax(lang)) {
+                            Picker("", selection: $draft.afterMaxMode) {
+                                ForEach(AfterMaxMode.allCases, id: \.self) { m in
+                                    Text(L10n.afterMaxMode(m, lang)).tag(m)
+                                }
+                            }
+                            .labelsHidden()
+                            .pickerStyle(.menu)
+                        }
+                    }
+                    if activeFollowUpMin > 0 && draft.afterMaxMode == .loopStage3 {
+                        formRow(L10n.fieldStage3Verify(lang), hint: L10n.hintStage3Verify(lang)) {
+                            numericInputRow(text: $stage3VerifyText, range: 0...60, placeholder: "0", suffix: L10n.zeroMeansOffHint(lang)) { val in
+                                draft.stage3VerifyMin = val
+                            }
+                        }
+                    }
                     formRow(L10n.fieldAwayTrigger(lang), hint: L10n.hintAwayTrigger(lang)) {
-                        HStack(spacing: 8) {
-                            Text(draft.distractionAwayMin == 0 ? L10n.offLabel(lang) : "\(draft.distractionAwayMin)")
-                                .font(.system(size: 12, weight: .medium, design: draft.distractionAwayMin == 0 ? .default : .monospaced))
-                                .foregroundStyle(draft.distractionAwayMin == 0 ? theme.tertiary : theme.primary)
-                                .frame(minWidth: 32, alignment: .leading)
-                            Stepper("", value: $draft.distractionAwayMin, in: 0...240, step: 5)
-                                .labelsHidden()
-                                .controlSize(.small)
-                            Spacer()
+                        numericInputRow(text: $awayTriggerText, range: 0...240, placeholder: "0", suffix: L10n.zeroMeansOffHint(lang)) { val in
+                            draft.distractionAwayMin = val
                         }
-                    }
-                    formRow(L10n.fieldTone(lang), hint: L10n.hintToneStyle(lang)) {
-                        Picker("", selection: $draft.toneStyle) {
-                            ForEach(AlarmToneStyle.allCases, id: \.self) { s in
-                                Text(L10n.toneStyle(s, lang)).tag(s)
-                            }
-                        }
-                        .labelsHidden()
-                        .pickerStyle(.menu)
-                    }
-                    formRow(L10n.fieldAfterMax(lang), hint: L10n.hintAfterMax(lang)) {
-                        Picker("", selection: $draft.afterMaxMode) {
-                            ForEach(AfterMaxMode.allCases, id: \.self) { m in
-                                Text(L10n.afterMaxMode(m, lang)).tag(m)
-                            }
-                        }
-                        .labelsHidden()
-                        .pickerStyle(.menu)
                     }
 
                     VStack(alignment: .leading, spacing: 8) {
@@ -1748,6 +1820,12 @@ struct ModeEditorSheet: View {
 
             Rectangle().fill(theme.hairline).frame(height: 0.8)
 
+            if let err = saveError {
+                Text(err)
+                    .font(.system(size: 10.6))
+                    .foregroundStyle(alarmErrorColor)
+            }
+
             HStack(spacing: 8) {
                 if isExisting {
                     CalmOutlineButton(title: L10n.duplicate(lang), theme: theme) {
@@ -1760,7 +1838,38 @@ struct ModeEditorSheet: View {
                 Spacer()
                 CalmOutlineButton(title: L10n.cancel(lang), theme: theme, action: onCancel)
                 CalmPrimaryButton(title: L10n.save(lang), theme: theme) {
+                    guard let dur = AlarmTimeValidator.parseInt(durationText, in: 1...1440),
+                          let fup = AlarmTimeValidator.parseInt(followUpText, in: 0...60),
+                          let away = AlarmTimeValidator.parseInt(awayTriggerText, in: 0...240),
+                          preReminderValid else {
+                        saveError = L10n.errFixInvalidFields(lang)
+                        return
+                    }
+                    let ver: Int
+                    if fup > 0 && draft.afterMaxMode == .loopStage3 {
+                        guard let parsedVer = AlarmTimeValidator.parseInt(stage3VerifyText, in: 0...60) else {
+                            saveError = L10n.errFixInvalidFields(lang)
+                            return
+                        }
+                        ver = parsedVer
+                    } else {
+                        ver = AlarmTimeValidator.parseInt(stage3VerifyText, in: 0...60) ?? 0
+                    }
                     var copy = draft
+                    if copy.maxSnoozeMinutes != 0 {
+                        guard let cap = AlarmTimeValidator.parseInt(maxSnoozeText, in: 1...180) else {
+                            saveError = L10n.errFixInvalidFields(lang)
+                            return
+                        }
+                        copy.maxSnoozeMinutes = cap
+                    }
+                    saveError = nil
+                    copy.defaultKind = nil
+                    copy.defaultDurationMin = dur
+                    copy.followUpIntervalMin = fup
+                    copy.followUpEnabled = (fup > 0)
+                    copy.stage3VerifyMin = ver
+                    copy.distractionAwayMin = away
                     copy.scheduledTimes = []
                     onSave(copy)
                 }
@@ -1770,6 +1879,9 @@ struct ModeEditorSheet: View {
         .frame(width: 450, height: 550)
         .background(theme.surface)
         .preferredColorScheme(.dark)
+        .onChange(of: preReminderValid) { _, ok in
+            if ok { saveError = nil }
+        }
     }
 
     private func formRow<Content: View>(_ label: String, hint: String? = nil, @ViewBuilder content: () -> Content) -> some View {
@@ -1783,22 +1895,41 @@ struct ModeEditorSheet: View {
                     InfoHintView(text: h, theme: theme)
                 }
             }
-            .frame(width: 126, alignment: .leading)
+            .frame(width: 132, alignment: .leading)
             content()
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
-    private func stepperRow(_ value: Binding<Int>, range: ClosedRange<Int>) -> some View {
-        HStack(spacing: 8) {
-            Text("\(value.wrappedValue)")
-                .font(.system(size: 12, weight: .medium, design: .monospaced))
-                .foregroundStyle(theme.primary)
-                .frame(minWidth: 32, alignment: .leading)
-            Stepper("", value: value, in: range)
-                .labelsHidden()
-                .controlSize(.small)
-            Spacer()
+    private func numericInputRow(
+        text: Binding<String>,
+        range: ClosedRange<Int>,
+        placeholder: String,
+        suffix: String? = nil,
+        onValid: @escaping (Int) -> Void
+    ) -> some View {
+        let invalid = AlarmTimeValidator.parseInt(text.wrappedValue, in: range) == nil
+        return VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 8) {
+                CalmNumericField(placeholder: placeholder, text: text, isInvalid: invalid, width: 68, theme: theme)
+                    .onChange(of: text.wrappedValue) { _, newVal in
+                        saveError = nil
+                        if let n = AlarmTimeValidator.parseInt(newVal, in: range) {
+                            onValid(n)
+                        }
+                    }
+                if let s = suffix {
+                    Text(s)
+                        .font(.system(size: 10.8))
+                        .foregroundStyle(theme.tertiary)
+                }
+                Spacer(minLength: 0)
+            }
+            if invalid {
+                Text(L10n.errIntRange(range.lowerBound, range.upperBound, lang))
+                    .font(.system(size: 10.2))
+                    .foregroundStyle(alarmErrorColor)
+            }
         }
     }
 
@@ -1827,6 +1958,7 @@ enum PreReminderUnit: String, CaseIterable {
 struct GoogleCalendarPreReminderRow: View {
     @Binding var enabled: Bool
     @Binding var minutes: Int
+    @Binding var isValid: Bool
     let allowDays: Bool
     let targetDate: Date?
     let theme: CalmTheme
@@ -1848,8 +1980,8 @@ struct GoogleCalendarPreReminderRow: View {
         }
     }
 
-    private var numericValue: Int {
-        max(1, min(maxValueForUnit, Int(valueText.trimmingCharacters(in: .whitespaces)) ?? 1))
+    private var parsedValue: Int? {
+        AlarmTimeValidator.parseInt(valueText, in: 1...maxValueForUnit)
     }
 
     var body: some View {
@@ -1857,45 +1989,34 @@ struct GoogleCalendarPreReminderRow: View {
             HStack(spacing: 8) {
                 CalmSwitch(isOn: enabled, theme: theme) {
                     enabled.toggle()
-                    if enabled && minutes <= 0 {
-                        minutes = 15
-                        syncFromMinutes(15)
+                    if enabled {
+                        if minutes <= 0 {
+                            minutes = 15
+                            syncFromMinutes(15)
+                        }
+                        isValid = (parsedValue != nil)
+                    } else {
+                        isValid = true
                     }
                 }
 
                 if enabled {
-                    HStack(spacing: 5) {
-                        TextField("", text: $valueText)
-                            .textFieldStyle(.plain)
-                            .font(.system(size: 12, weight: .medium, design: .monospaced))
-                            .foregroundStyle(theme.primary)
-                            .multilineTextAlignment(.center)
-                            .frame(width: 56, height: 24)
-                            .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(theme.field))
-                            .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).stroke(theme.hairline, lineWidth: 0.7))
-                            .onChange(of: valueText) { _, newVal in
-                                let digits = newVal.filter(\.isNumber)
-                                if digits != newVal { valueText = digits; return }
-                                if let n = Int(digits), n > 0 {
-                                    let clamped = min(maxValueForUnit, n)
-                                    if clamped != n { valueText = "\(clamped)" }
-                                    commitMinutes(value: clamped, unit: unit)
-                                }
-                            }
-
-                        Stepper(
-                            "",
-                            value: Binding(
-                                get: { numericValue },
-                                set: { next in
-                                    valueText = "\(next)"
-                                    commitMinutes(value: next, unit: unit)
-                                }
-                            ),
-                            in: 1...maxValueForUnit
+                    HStack(spacing: 6) {
+                        CalmNumericField(
+                            placeholder: "15",
+                            text: $valueText,
+                            isInvalid: parsedValue == nil,
+                            width: 62,
+                            theme: theme
                         )
-                        .labelsHidden()
-                        .controlSize(.small)
+                        .onChange(of: valueText) { _, newVal in
+                            if let n = AlarmTimeValidator.parseInt(newVal, in: 1...maxValueForUnit) {
+                                commitMinutes(value: n, unit: unit)
+                                isValid = true
+                            } else {
+                                isValid = false
+                            }
+                        }
 
                         Picker("", selection: $unit) {
                             ForEach(availableUnits, id: \.self) { u in
@@ -1906,9 +2027,12 @@ struct GoogleCalendarPreReminderRow: View {
                         .pickerStyle(.menu)
                         .frame(width: lang == .en ? 88 : 70)
                         .onChange(of: unit) { _, newUnit in
-                            let clamped = min(maxFor(newUnit), max(1, Int(valueText) ?? 1))
-                            valueText = "\(clamped)"
-                            commitMinutes(value: clamped, unit: newUnit)
+                            if let n = AlarmTimeValidator.parseInt(valueText, in: 1...maxFor(newUnit)) {
+                                commitMinutes(value: n, unit: newUnit)
+                                isValid = true
+                            } else {
+                                isValid = false
+                            }
                         }
 
                         Text(L10n.preReminderBeforeSuffix(lang))
@@ -1924,7 +2048,11 @@ struct GoogleCalendarPreReminderRow: View {
                 Spacer(minLength: 0)
             }
 
-            if enabled, let target = targetDate, minutes > 0 {
+            if enabled && parsedValue == nil {
+                Text(L10n.errIntRange(1, maxValueForUnit, lang))
+                    .font(.system(size: 10.2))
+                    .foregroundStyle(alarmErrorColor)
+            } else if enabled, let target = targetDate, minutes > 0 {
                 let alertDate = target.addingTimeInterval(-Double(minutes) * 60.0)
                 if alertDate <= Date() {
                     Text(L10n.preReminderInPastWarn(lang))
@@ -1942,6 +2070,7 @@ struct GoogleCalendarPreReminderRow: View {
         .onAppear {
             if !didInit {
                 syncFromMinutes(minutes > 0 ? minutes : 15)
+                isValid = !enabled || (AlarmTimeValidator.parseInt(valueText, in: 1...maxValueForUnit) != nil)
                 didInit = true
             }
         }
@@ -2005,9 +2134,13 @@ struct ScheduledAlarmEditorSheet: View {
     @State var draft: ScheduledAlarmRule
     @State private var isCalendarMode: Bool
     @State private var selectedDate: Date
-    @State private var hour: Int
-    @State private var minute: Int
+    @State private var hourText: String
+    @State private var minuteText: String
+    @State private var followUpText: String
+    @State private var maxSnoozeText: String
     @State private var lastFiniteCap: Int
+    @State private var preReminderValid: Bool = true
+    @State private var saveError: String? = nil
     let isExisting: Bool
     let theme: CalmTheme
     let lang: AppLanguage
@@ -2029,6 +2162,7 @@ struct ScheduledAlarmEditorSheet: View {
         let parts = initialRule.timeHHMM.split(separator: ":")
         let h = parts.count == 2 ? max(0, min(23, Int(parts[0]) ?? 9)) : 9
         let m = parts.count == 2 ? max(0, min(59, Int(parts[1]) ?? 0)) : 0
+        let initCap = initialRule.maxSnoozeMinutes > 0 ? max(1, min(180, initialRule.maxSnoozeMinutes)) : 15
         let hasDate = (initialRule.specificDateYMD?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false)
         let initDate: Date = {
             if let ymd = initialRule.specificDateYMD {
@@ -2040,9 +2174,11 @@ struct ScheduledAlarmEditorSheet: View {
         _draft = State(initialValue: initialRule)
         _isCalendarMode = State(initialValue: hasDate)
         _selectedDate = State(initialValue: initDate)
-        _hour = State(initialValue: h)
-        _minute = State(initialValue: m)
-        _lastFiniteCap = State(initialValue: initialRule.maxSnoozeMinutes > 0 ? initialRule.maxSnoozeMinutes : 15)
+        _hourText = State(initialValue: String(format: "%02d", h))
+        _minuteText = State(initialValue: String(format: "%02d", m))
+        _followUpText = State(initialValue: "\(max(0, min(60, initialRule.followUpIntervalMin)))")
+        _maxSnoozeText = State(initialValue: "\(initCap)")
+        _lastFiniteCap = State(initialValue: initCap)
         self.isExisting = isExisting
         self.theme = theme
         self.lang = lang
@@ -2052,10 +2188,13 @@ struct ScheduledAlarmEditorSheet: View {
     }
 
     private var computedTargetDate: Date? {
+        guard let clock = AlarmTimeValidator.validateClockTime(hourText: hourText, minuteText: minuteText) else {
+            return nil
+        }
         let cal = Calendar.current
         if isCalendarMode {
             var comps = cal.dateComponents([.year, .month, .day], from: selectedDate)
-            comps.hour = hour; comps.minute = minute; comps.second = 0
+            comps.hour = clock.hour; comps.minute = clock.minute; comps.second = 0
             return cal.date(from: comps)
         }
         let now = Date()
@@ -2064,7 +2203,7 @@ struct ScheduledAlarmEditorSheet: View {
         for offset in 0...7 {
             guard let day = cal.date(byAdding: .day, value: offset, to: startDay) else { continue }
             var comps = cal.dateComponents([.year, .month, .day], from: day)
-            comps.hour = hour; comps.minute = minute; comps.second = 0
+            comps.hour = clock.hour; comps.minute = clock.minute; comps.second = 0
             guard let candidate = cal.date(from: comps) else { continue }
             let wd = cal.component(.weekday, from: candidate)
             if !allowed.isEmpty && !allowed.contains(wd) { continue }
@@ -2151,29 +2290,32 @@ struct ScheduledAlarmEditorSheet: View {
                     }
 
                     formRow(L10n.fieldTime(lang)) {
-                        HStack(spacing: 6) {
-                            Picker("", selection: $hour) {
-                                ForEach(0..<24, id: \.self) { h in
-                                    Text(String(format: "%02d", h)).tag(h)
-                                }
-                            }
-                            .labelsHidden()
-                            .pickerStyle(.menu)
-                            .frame(width: 66)
+                        let hourInvalid = AlarmTimeValidator.parseInt(hourText, in: 0...23) == nil
+                        let minInvalid = AlarmTimeValidator.parseInt(minuteText, in: 0...59) == nil
+                        VStack(alignment: .leading, spacing: 4) {
+                            HStack(spacing: 6) {
+                                CalmNumericField(placeholder: "00", text: $hourText, isInvalid: hourInvalid, width: 52, theme: theme)
+                                    .onChange(of: hourText) { _, _ in saveError = nil }
 
-                            Text(":")
-                                .font(.system(size: 14, weight: .semibold, design: .monospaced))
-                                .foregroundStyle(theme.secondary)
+                                Text(":")
+                                    .font(.system(size: 14, weight: .semibold, design: .monospaced))
+                                    .foregroundStyle(theme.secondary)
 
-                            Picker("", selection: $minute) {
-                                ForEach(0..<60, id: \.self) { m in
-                                    Text(String(format: "%02d", m)).tag(m)
-                                }
+                                CalmNumericField(placeholder: "00", text: $minuteText, isInvalid: minInvalid, width: 52, theme: theme)
+                                    .onChange(of: minuteText) { _, _ in saveError = nil }
+
+                                Text("0–23 : 0–59")
+                                    .font(.system(size: 10.2, design: .monospaced))
+                                    .foregroundStyle(theme.tertiary)
+                                    .padding(.leading, 4)
+
+                                Spacer()
                             }
-                            .labelsHidden()
-                            .pickerStyle(.menu)
-                            .frame(width: 66)
-                            Spacer()
+                            if hourInvalid || minInvalid {
+                                Text(L10n.errInvalidClockTime(lang))
+                                    .font(.system(size: 10.2))
+                                    .foregroundStyle(alarmErrorColor)
+                            }
                         }
                     }
 
@@ -2181,24 +2323,17 @@ struct ScheduledAlarmEditorSheet: View {
                         CalmTextField(placeholder: L10n.quickAddLabelPlaceholder(lang), text: $draft.label, theme: theme)
                     }
 
-                    formRow(L10n.fieldType(lang), hint: L10n.hintAlarmType(lang)) {
-                        CalmSegmented(
-                            items: [(.returnWork, L10n.alarmKind(.returnWork, lang)), (.general, L10n.alarmKind(.general, lang))],
-                            selection: $draft.kind,
-                            theme: theme
-                        )
-                    }
-
                     HStack(alignment: .top, spacing: 12) {
                         Text(L10n.fieldPreReminder(lang))
                             .font(.system(size: 11.5))
                             .foregroundStyle(theme.secondary)
-                            .frame(width: 112, alignment: .leading)
+                            .frame(width: 132, alignment: .leading)
                             .padding(.top, 3)
 
                         GoogleCalendarPreReminderRow(
                             enabled: $draft.preReminderEnabled,
                             minutes: $draft.preReminderMinutes,
+                            isValid: $preReminderValid,
                             allowDays: true,
                             targetDate: computedTargetDate,
                             theme: theme,
@@ -2207,66 +2342,79 @@ struct ScheduledAlarmEditorSheet: View {
                     }
 
                     formRow(L10n.fieldFollowUp(lang), hint: L10n.hintFollowUp(lang)) {
-                        HStack(spacing: 8) {
-                            Text("\(draft.followUpIntervalMin)")
-                                .font(.system(size: 12, weight: .medium, design: .monospaced))
-                                .foregroundStyle(theme.primary)
-                                .frame(minWidth: 28, alignment: .leading)
-                            Stepper("", value: $draft.followUpIntervalMin, in: 1...60)
-                                .labelsHidden()
-                                .controlSize(.small)
-                            Spacer()
+                        let invalid = AlarmTimeValidator.parseInt(followUpText, in: 0...60) == nil
+                        VStack(alignment: .leading, spacing: 4) {
+                            HStack(spacing: 8) {
+                                CalmNumericField(placeholder: "0", text: $followUpText, isInvalid: invalid, width: 68, theme: theme)
+                                    .onChange(of: followUpText) { _, newVal in
+                                        saveError = nil
+                                        if let n = AlarmTimeValidator.parseInt(newVal, in: 0...60) {
+                                            draft.followUpIntervalMin = n
+                                            draft.followUpEnabled = (n > 0)
+                                        }
+                                    }
+                                Text(L10n.zeroMeansOffHint(lang))
+                                    .font(.system(size: 10.8))
+                                    .foregroundStyle(theme.tertiary)
+                                Spacer()
+                            }
+                            if invalid {
+                                Text(L10n.errIntRange(0, 60, lang))
+                                    .font(.system(size: 10.2))
+                                    .foregroundStyle(alarmErrorColor)
+                            }
                         }
                     }
 
                     formRow(L10n.fieldMaxSnooze(lang), hint: L10n.hintSnoozeCap(lang)) {
-                        HStack(spacing: 10) {
-                            if draft.maxSnoozeMinutes == 0 {
-                                Text(L10n.unlimited(lang))
-                                    .font(.system(size: 12, weight: .medium))
-                                    .foregroundStyle(theme.accent)
-                            } else {
-                                Text("\(draft.maxSnoozeMinutes)")
-                                    .font(.system(size: 12, weight: .medium, design: .monospaced))
-                                    .foregroundStyle(theme.primary)
-                                    .frame(minWidth: 28, alignment: .leading)
-                                Stepper(
-                                    "",
-                                    value: Binding(
-                                        get: { max(5, min(180, draft.maxSnoozeMinutes)) },
-                                        set: {
-                                            draft.maxSnoozeMinutes = $0
-                                            lastFiniteCap = $0
+                        VStack(alignment: .leading, spacing: 4) {
+                            HStack(spacing: 10) {
+                                if draft.maxSnoozeMinutes == 0 {
+                                    Text(L10n.unlimited(lang))
+                                        .font(.system(size: 12, weight: .medium))
+                                        .foregroundStyle(theme.accent)
+                                } else {
+                                    let invalid = AlarmTimeValidator.parseInt(maxSnoozeText, in: 1...180) == nil
+                                    CalmNumericField(placeholder: "15", text: $maxSnoozeText, isInvalid: invalid, width: 68, theme: theme)
+                                        .onChange(of: maxSnoozeText) { _, newVal in
+                                            saveError = nil
+                                            if let n = AlarmTimeValidator.parseInt(newVal, in: 1...180) {
+                                                draft.maxSnoozeMinutes = n
+                                                lastFiniteCap = n
+                                            }
                                         }
-                                    ),
-                                    in: 5...180,
-                                    step: 5
-                                )
-                                .labelsHidden()
-                                .controlSize(.small)
-                            }
-                            Spacer()
-                            HStack(spacing: 6) {
-                                Text(L10n.unlimitedToggle(lang))
-                                    .font(.system(size: 11))
-                                    .foregroundStyle(theme.secondary)
-                                CalmSwitch(isOn: draft.maxSnoozeMinutes == 0, theme: theme) {
-                                    if draft.maxSnoozeMinutes == 0 {
-                                        draft.maxSnoozeMinutes = max(5, min(180, lastFiniteCap))
-                                    } else {
-                                        lastFiniteCap = max(5, min(180, draft.maxSnoozeMinutes))
-                                        draft.maxSnoozeMinutes = 0
+                                }
+                                Spacer()
+                                HStack(spacing: 6) {
+                                    Text(L10n.unlimitedToggle(lang))
+                                        .font(.system(size: 11))
+                                        .foregroundStyle(theme.secondary)
+                                    CalmSwitch(isOn: draft.maxSnoozeMinutes == 0, theme: theme) {
+                                        saveError = nil
+                                        if draft.maxSnoozeMinutes == 0 {
+                                            let restored = max(1, min(180, lastFiniteCap))
+                                            draft.maxSnoozeMinutes = restored
+                                            maxSnoozeText = "\(restored)"
+                                        } else {
+                                            if let n = AlarmTimeValidator.parseInt(maxSnoozeText, in: 1...180) {
+                                                lastFiniteCap = n
+                                            }
+                                            draft.maxSnoozeMinutes = 0
+                                        }
                                     }
                                 }
+                            }
+                            if draft.maxSnoozeMinutes != 0 && AlarmTimeValidator.parseInt(maxSnoozeText, in: 1...180) == nil {
+                                Text(L10n.errIntRange(1, 180, lang))
+                                    .font(.system(size: 10.2))
+                                    .foregroundStyle(alarmErrorColor)
                             }
                         }
                     }
 
                     VStack(alignment: .leading, spacing: 8) {
-                        if draft.kind == .returnWork {
-                            toggleRow(L10n.toggleRandomCheck(lang), hint: L10n.hintRandomCheck(lang), isOn: $draft.enableRandomCheckIn)
-                            toggleRow(L10n.toggleSurpriseCheck(lang), hint: L10n.hintSurpriseCheck(lang), isOn: $draft.enableSurpriseCheck)
-                        }
+                        toggleRow(L10n.toggleRandomCheck(lang), hint: L10n.hintRandomCheck(lang), isOn: $draft.enableRandomCheckIn)
+                        toggleRow(L10n.toggleSurpriseCheck(lang), hint: L10n.hintSurpriseCheck(lang), isOn: $draft.enableSurpriseCheck)
                         toggleRow(L10n.toggleQuietOverride(lang), hint: L10n.hintQuietOverride(lang), isOn: $draft.quietHoursOverride)
                     }
                     .padding(.top, 2)
@@ -2275,12 +2423,35 @@ struct ScheduledAlarmEditorSheet: View {
 
             Rectangle().fill(theme.hairline).frame(height: 0.8)
 
+            if let err = saveError {
+                Text(err)
+                    .font(.system(size: 10.6))
+                    .foregroundStyle(alarmErrorColor)
+            }
+
             HStack(spacing: 8) {
                 Spacer()
                 CalmOutlineButton(title: L10n.cancel(lang), theme: theme, action: onCancel)
                 CalmPrimaryButton(title: L10n.save(lang), theme: theme) {
+                    guard let clock = AlarmTimeValidator.validateClockTime(hourText: hourText, minuteText: minuteText),
+                          let fup = AlarmTimeValidator.parseInt(followUpText, in: 0...60),
+                          preReminderValid else {
+                        saveError = L10n.errFixInvalidFields(lang)
+                        return
+                    }
                     var copy = draft
-                    copy.timeHHMM = String(format: "%02d:%02d", hour, minute)
+                    if copy.maxSnoozeMinutes != 0 {
+                        guard let cap = AlarmTimeValidator.parseInt(maxSnoozeText, in: 1...180) else {
+                            saveError = L10n.errFixInvalidFields(lang)
+                            return
+                        }
+                        copy.maxSnoozeMinutes = cap
+                    }
+                    saveError = nil
+                    copy.kind = nil
+                    copy.timeHHMM = String(format: "%02d:%02d", clock.hour, clock.minute)
+                    copy.followUpIntervalMin = fup
+                    copy.followUpEnabled = (fup > 0)
                     if isCalendarMode {
                         let df = DateFormatter(); df.dateFormat = "yyyy-MM-dd"
                         copy.specificDateYMD = df.string(from: selectedDate)
@@ -2295,6 +2466,9 @@ struct ScheduledAlarmEditorSheet: View {
         .frame(width: 460, height: 550)
         .background(theme.surface)
         .preferredColorScheme(.dark)
+        .onChange(of: preReminderValid) { _, ok in
+            if ok { saveError = nil }
+        }
     }
 
     private func toggleWeekday(_ wd: Int) {
@@ -2333,7 +2507,7 @@ struct ScheduledAlarmEditorSheet: View {
                     InfoHintView(text: h, theme: theme)
                 }
             }
-            .frame(width: 112, alignment: .leading)
+            .frame(width: 132, alignment: .leading)
             content()
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -2477,6 +2651,7 @@ struct SoundSettingsSheet: View {
 
 private struct QuietHoursSheet: View {
     @State var hours: String
+    @State private var errorText: String? = nil
     let theme: CalmTheme
     let lang: AppLanguage
     let onSave: (String) -> Void
@@ -2496,12 +2671,18 @@ private struct QuietHoursSheet: View {
                 .font(.system(size: 14, weight: .semibold))
                 .foregroundStyle(theme.primary)
             CalmTextField(placeholder: "23:30-09:00", text: $hours, theme: theme, monospaced: true)
+                .onChange(of: hours) { _, _ in errorText = nil }
+            if let err = errorText {
+                Text(err)
+                    .font(.system(size: 10.6))
+                    .foregroundStyle(alarmErrorColor)
+            }
             Text(L10n.quietHoursHint(lang))
                 .font(.system(size: 11))
                 .foregroundStyle(theme.tertiary)
             HStack(spacing: 6) {
                 ForEach(["", "23:30-09:00", "00:00-08:30", "22:30-08:00"], id: \.self) { p in
-                    Button { hours = p } label: {
+                    Button { hours = p; errorText = nil } label: {
                         Text(p.isEmpty ? L10n.off(lang) : p)
                             .font(.system(size: 10.5, design: p.isEmpty ? .default : .monospaced))
                             .foregroundStyle(theme.secondary)
@@ -2517,7 +2698,13 @@ private struct QuietHoursSheet: View {
                 Spacer()
                 CalmOutlineButton(title: L10n.cancel(lang), theme: theme, action: onCancel)
                 CalmPrimaryButton(title: L10n.save(lang), theme: theme) {
-                    onSave(hours.trimmingCharacters(in: .whitespaces))
+                    let trimmed = hours.trimmingCharacters(in: .whitespacesAndNewlines)
+                    guard AlarmTimeValidator.isValidQuietHours(trimmed) else {
+                        errorText = L10n.errInvalidQuietHours(lang)
+                        return
+                    }
+                    errorText = nil
+                    onSave(trimmed)
                 }
             }
         }

@@ -35,7 +35,7 @@ final class HakimiPetView: NSView {
     enum BubbleActionMode: Equatable {
         case none
         case nudge
-        case alarmRinging(isGeneral: Bool)
+        case alarmRinging(hasPostAckChecks: Bool)
         case checkIn
     }
 
@@ -1002,23 +1002,38 @@ final class HakimiPetView: NSView {
             drawPillButton(primRect, label: primLabel, borderCol: pal.border.withAlphaComponent(0.95), fillCol: pal.innerBg, textCol: pal.accent, bold: true)
             drawPillButton(disRect, label: disLabel, borderCol: pal.border.withAlphaComponent(0.45), fillCol: pal.bg, textCol: pal.text.withAlphaComponent(0.75), bold: false)
 
-        case .alarmRinging(let isGeneral):
-            let l1 = isGeneral ? L10n.bubbleBtnGotIt(lang) : L10n.bubbleBtnImBack(lang)
-            let l2 = L10n.bubbleBtnExtend(lang)
-            let l3 = L10n.bubbleBtnHardClose(lang)
-            let gap: CGFloat = 6
-            let w1: CGFloat = floor((availW - gap * 2) * (isGeneral ? 0.34 : 0.38))
-            let w2: CGFloat = floor((availW - gap * 2) * 0.30)
-            let w3: CGFloat = max(56, availW - w1 - w2 - gap * 2)
-            let r1 = NSRect(x: bX + padX, y: btnY, width: w1, height: btnH)
-            let r2 = NSRect(x: r1.maxX + gap, y: btnY, width: w2, height: btnH)
-            let r3 = NSRect(x: r2.maxX + gap, y: btnY, width: w3, height: btnH)
-            nudgePrimaryRect = r1
-            nudgeSecondaryRect = r2
-            nudgeDismissRect = r3
-            drawPillButton(r1, label: l1, borderCol: pal.border.withAlphaComponent(0.95), fillCol: pal.innerBg, textCol: pal.accent, bold: true)
-            drawPillButton(r2, label: l2, borderCol: pal.accent2.withAlphaComponent(0.85), fillCol: pal.innerBg, textCol: pal.accent2, bold: true)
-            drawPillButton(r3, label: l3, borderCol: pal.border.withAlphaComponent(0.45), fillCol: pal.bg, textCol: pal.text.withAlphaComponent(0.80), bold: false)
+        case .alarmRinging(let hasPostAckChecks):
+            if hasPostAckChecks {
+                let l1 = L10n.bubbleBtnImBack(lang)
+                let l2 = L10n.bubbleBtnExtend(lang)
+                let l3 = L10n.bubbleBtnEnd(lang)
+                let gap: CGFloat = 6
+                let w1: CGFloat = floor((availW - gap * 2) * 0.40)
+                let w2: CGFloat = floor((availW - gap * 2) * 0.32)
+                let w3: CGFloat = max(48, availW - w1 - w2 - gap * 2)
+                let r1 = NSRect(x: bX + padX, y: btnY, width: w1, height: btnH)
+                let r2 = NSRect(x: r1.maxX + gap, y: btnY, width: w2, height: btnH)
+                let r3 = NSRect(x: r2.maxX + gap, y: btnY, width: w3, height: btnH)
+                nudgePrimaryRect = r1
+                nudgeSecondaryRect = r2
+                nudgeDismissRect = r3
+                drawPillButton(r1, label: l1, borderCol: pal.border.withAlphaComponent(0.95), fillCol: pal.innerBg, textCol: pal.accent, bold: true)
+                drawPillButton(r2, label: l2, borderCol: pal.accent2.withAlphaComponent(0.85), fillCol: pal.innerBg, textCol: pal.accent2, bold: true)
+                drawPillButton(r3, label: l3, borderCol: pal.border.withAlphaComponent(0.45), fillCol: pal.bg, textCol: pal.text.withAlphaComponent(0.80), bold: false)
+            } else {
+                let l1 = L10n.bubbleBtnGotIt(lang)
+                let l2 = L10n.bubbleBtnExtend(lang)
+                let gap: CGFloat = 8
+                let w1: CGFloat = floor((availW - gap) * 0.50)
+                let w2: CGFloat = availW - gap - w1
+                let r1 = NSRect(x: bX + padX, y: btnY, width: w1, height: btnH)
+                let r2 = NSRect(x: r1.maxX + gap, y: btnY, width: w2, height: btnH)
+                nudgePrimaryRect = r1
+                nudgeSecondaryRect = r2
+                nudgeDismissRect = .zero
+                drawPillButton(r1, label: l1, borderCol: pal.border.withAlphaComponent(0.95), fillCol: pal.innerBg, textCol: pal.accent, bold: true)
+                drawPillButton(r2, label: l2, borderCol: pal.accent2.withAlphaComponent(0.85), fillCol: pal.innerBg, textCol: pal.accent2, bold: true)
+            }
 
         case .checkIn:
             let l1 = L10n.bubbleBtnYesWorking(lang)

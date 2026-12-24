@@ -7,7 +7,7 @@ import Speech
 // MARK: - Single-Pass Inline Alarm Directives (Zero 2x RPM Burn!)
 
 enum ParsedAlarmDirective: Equatable {
-    case set(delayMin: Int?, atHHMM: String?, label: String, kind: AlarmKind?, preReminderMin: Int?)
+    case set(delayMin: Int?, atHHMM: String?, label: String, kind: AlarmKind?, preReminderMin: Int?, simple: Bool = false)
     case cancel(target: String, id: String?, match: String?)
     case snooze(delayMin: Int, id: String?)
     case ack(id: String?)
@@ -161,13 +161,13 @@ final class HakimiChatEngine {
 
     static let alarmDirectiveAppendix = """
     \n[闹钟指令协议] 仅当用户明确要求设闹钟、取消闹钟、延长闹钟、确认回来、或切换闹钟模式时，在 [mood:...] 之前额外输出一行指令（纯普通聊天绝对不要输出）：
-    - 设相对闹钟：[alarm:set|in=分钟数|label=简短事项|kind=return或general|pre=15]
-    - 设整点闹钟：[alarm:set|at=HH:mm|label=简短事项|kind=return或general|pre=15]
+    - 设相对闹钟：[alarm:set|in=分钟数|label=简短事项|checks=on或off|pre=15]
+    - 设整点闹钟：[alarm:set|at=HH:mm|label=简短事项|checks=on或off|pre=15]
     - 取消闹钟：[alarm:cancel|target=latest或all或match|match=关键词]
     - 延长闹钟：[alarm:snooze|in=分钟数]
     - 确认回来/关闭响铃：[alarm:ack|id=all]
     - 切换闹钟模式：[alarm:mode|name=模式名]
-    注意：喝水/开会/午睡等非回工提醒用 kind=general；玩电脑/摸鱼后叫我回来用 kind=return。问「有哪些闹钟」直接根据上下文口头回答即可，无需输出指令。
+    注意：喝水/开会/午睡/取快递/关火等单次生活提醒用 checks=off（不追催不抽查）；玩电脑/休息后叫我回工作台用 checks=on（沿用当前模式设置）。问「有哪些闹钟」直接根据上下文口头回答即可，无需输出指令。
     """
 
     static func defaultEndpointAndModel(for provider: BrainProvider) -> (baseUrl: String, model: String) {
@@ -585,8 +585,13 @@ final class HakimiChatEngine {
             if let ks = kv["kind"]?.lowercased(), !ks.isEmpty {
                 kind = (ks.contains("gen") || ks.contains("普通")) ? .general : .returnWork
             } else { kind = nil }
+            let checksVal = kv["checks"]?.lowercased() ?? ""
+            let simpleVal = kv["simple"]?.lowercased() ?? ""
+            let isSimple = (kind == .general)
+                || checksVal == "off" || checksVal == "false" || checksVal == "0" || checksVal == "no"
+                || simpleVal == "1" || simpleVal == "true" || simpleVal == "yes" || simpleVal == "on"
             let preMin = kv["pre"].flatMap { Int($0) }
-            return .set(delayMin: delayMin, atHHMM: atStr, label: label, kind: kind, preReminderMin: preMin)
+            return .set(delayMin: delayMin, atHHMM: atStr, label: label, kind: kind, preReminderMin: preMin, simple: isSimple)
         case "cancel", "delete":
             return .cancel(target: (kv["target"] ?? "latest").lowercased(), id: kv["id"], match: kv["match"])
         case "snooze", "extend":
@@ -653,8 +658,8 @@ final class HakimiChatEngine {
             }
         }
         if (low.contains("叫我") || low.contains("提醒我") || low.contains("闹钟")), let mins = parseDurationMinutes(input) {
-            let isGeneral = low.contains("喝水") || low.contains("开会") || low.contains("午休") || low.contains("快递") || low.contains("关火")
-            return ("记在小本本上啦！\(mins) 分钟后本大小姐准时来敲你门✨", .standWave, [.set(delayMin: mins, atHHMM: nil, label: input.prefix(16).description, kind: isGeneral ? .general : .returnWork, preReminderMin: nil)])
+            let isSimple = low.contains("喝水") || low.contains("开会") || low.contains("午休") || low.contains("快递") || low.contains("关火")
+            return ("记在小本本上啦！\(mins) 分钟后本大小姐准时来敲你门✨", .standWave, [.set(delayMin: mins, atHHMM: nil, label: input.prefix(16).description, kind: nil, preReminderMin: nil, simple: isSimple)])
         }
         if low.contains("累") || low.contains("辛苦") || low.contains("加班") || low.contains("tired") {
             return ("摸摸头！主人今天已经超级棒啦，捧杯热可可先歇三分钟，算力由本大小姐帮你撑着☕️", .snackSip, [])

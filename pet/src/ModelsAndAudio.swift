@@ -290,7 +290,7 @@ struct AlarmModePreset: Codable, Identifiable, Equatable {
     var id: String
     var name: String
     var icon: String
-    var defaultKind: AlarmKind
+    var defaultKind: AlarmKind? = nil
     var defaultDurationMin: Int
     var defaultLabel: String
     var preReminderEnabled: Bool
@@ -311,13 +311,13 @@ struct AlarmModePreset: Codable, Identifiable, Equatable {
     var quietHoursOverride: Bool
     var distractionAwayMin: Int
     var scheduledTimes: [String]
-    var toneStyle: AlarmToneStyle
+    var toneStyle: AlarmToneStyle? = nil
 
     static func builtInStarterModes(importedAwayMin: Int = 40, importedWeekday: [String] = ["15:30"], importedWeekend: [String] = ["14:30", "20:00"]) -> [AlarmModePreset] {
         [
             AlarmModePreset(
                 id: "mode_gaming_break", name: "放风回神", icon: "🎮",
-                defaultKind: .returnWork, defaultDurationMin: 60, defaultLabel: "玩一小时电脑回来干活",
+                defaultKind: nil, defaultDurationMin: 60, defaultLabel: "玩一小时电脑回来干活",
                 preReminderEnabled: true, preReminderMinutes: 15,
                 followUpEnabled: true, followUpIntervalMin: 8, maxFollowUps: 2,
                 afterMaxMode: .loopStage3, maxSnoozeMinutes: 15,
@@ -329,7 +329,7 @@ struct AlarmModePreset: Codable, Identifiable, Equatable {
             ),
             AlarmModePreset(
                 id: "mode_workday_sprint", name: "工作日冲刺", icon: "💼",
-                defaultKind: .returnWork, defaultDurationMin: 45, defaultLabel: "短暂休息后回到工作台",
+                defaultKind: nil, defaultDurationMin: 45, defaultLabel: "短暂休息后回到工作台",
                 preReminderEnabled: true, preReminderMinutes: 15,
                 followUpEnabled: true, followUpIntervalMin: 6, maxFollowUps: 2,
                 afterMaxMode: .loopStage3, maxSnoozeMinutes: 10,
@@ -341,7 +341,7 @@ struct AlarmModePreset: Codable, Identifiable, Equatable {
             ),
             AlarmModePreset(
                 id: "mode_weekend_guard", name: "周末防沉迷", icon: "🌴",
-                defaultKind: .returnWork, defaultDurationMin: 90, defaultLabel: "周末放空后回来折腾点子",
+                defaultKind: nil, defaultDurationMin: 90, defaultLabel: "周末放空后回来折腾点子",
                 preReminderEnabled: true, preReminderMinutes: 15,
                 followUpEnabled: true, followUpIntervalMin: 10, maxFollowUps: 2,
                 afterMaxMode: .loopStage3, maxSnoozeMinutes: 15,
@@ -353,13 +353,13 @@ struct AlarmModePreset: Codable, Identifiable, Equatable {
             ),
             AlarmModePreset(
                 id: "mode_power_nap", name: "午休小憩", icon: "😴",
-                defaultKind: .general, defaultDurationMin: 25, defaultLabel: "午休小憩该醒来啦",
+                defaultKind: nil, defaultDurationMin: 25, defaultLabel: "午休小憩该醒来啦",
                 preReminderEnabled: true, preReminderMinutes: 15,
-                followUpEnabled: true, followUpIntervalMin: 5, maxFollowUps: 2,
-                afterMaxMode: .loopStage3, maxSnoozeMinutes: 10,
+                followUpEnabled: false, followUpIntervalMin: 0, maxFollowUps: 2,
+                afterMaxMode: .loopStage3, maxSnoozeMinutes: 0,
                 provisionalFocusSec: 10, enableRandomCheckIn: false, enableSurpriseCheck: false,
                 surpriseCheckDelayMin: 15, surpriseIdleThresholdSec: 180,
-                stage3VerifyMin: 5, stage3VerifyIdleThresholdSec: 120,
+                stage3VerifyMin: 0, stage3VerifyIdleThresholdSec: 120,
                 pauseFollowUpIfMacIdleMin: 45, quietHoursOverride: true,
                 distractionAwayMin: 0, scheduledTimes: [], toneStyle: .gentleWake
             )
@@ -372,7 +372,7 @@ struct AlarmRecord: Codable, Identifiable, Equatable {
     var label: String
     var source: String // "llm" | "manual" | "scheduled"
     var modeId: String
-    var kind: AlarmKind
+    var kind: AlarmKind? = nil
     var status: AlarmStatus
     var createdAt: Date
     var triggerAt: Date
@@ -391,7 +391,7 @@ struct AlarmRecord: Codable, Identifiable, Equatable {
     var surpriseCheckDelayMin: Int
     var stage3VerifyMin: Int
     var quietHoursOverride: Bool
-    var toneStyle: AlarmToneStyle
+    var toneStyle: AlarmToneStyle? = nil
     var customMessage: String?
     var cachedAudioFile: String?
     var lastFiredAt: Date?
@@ -407,6 +407,16 @@ struct AlarmRecord: Codable, Identifiable, Equatable {
     var pauseFollowUpIfMacIdleMin: Int? = nil
     var surpriseIdleThresholdSec: Int? = nil
     var stage3VerifyIdleThresholdSec: Int? = nil
+
+    /// True if any provisional post-ack check (random check-in or 15m surprise check) is enabled.
+    var hasAnyPostAckCheck: Bool {
+        enableRandomCheckIn || enableSurpriseCheck
+    }
+
+    /// True if acknowledging right now triggers post-ack checks or Stage 3 verification (3-button UI + AG focus).
+    var hasActiveChecksNow: Bool {
+        enableRandomCheckIn || enableSurpriseCheck || (escalationStep >= 3 && stage3VerifyMin > 0)
+    }
 }
 
 struct AlarmHistoryEntry: Codable, Identifiable, Equatable {
@@ -423,7 +433,7 @@ struct ScheduledAlarmRule: Codable, Identifiable, Equatable {
     var timeHHMM: String // "09:30"
     var weekdays: [Int]  // Calendar weekday ints: 2=Mon..7=Sat, 1=Sun. Empty = every day.
     var enabled: Bool    // Independent ON/OFF switch (Mon/Wed/Fri can ALL be ON simultaneously!)
-    var kind: AlarmKind
+    var kind: AlarmKind? = nil
     var preReminderEnabled: Bool
     var preReminderMinutes: Int
     var followUpEnabled: Bool
@@ -445,7 +455,7 @@ struct ScheduledAlarmRule: Codable, Identifiable, Equatable {
                 timeHHMM: "15:30",
                 weekdays: [2, 4, 6], // Mon, Wed, Fri
                 enabled: false,      // Disabled by default on migration so no surprise ringing!
-                kind: .returnWork,
+                kind: nil,
                 preReminderEnabled: true,
                 preReminderMinutes: 15,
                 followUpEnabled: true,
@@ -463,7 +473,7 @@ struct ScheduledAlarmRule: Codable, Identifiable, Equatable {
                 timeHHMM: "14:30",
                 weekdays: [1, 7], // Sun, Sat
                 enabled: false,
-                kind: .returnWork,
+                kind: nil,
                 preReminderEnabled: true,
                 preReminderMinutes: 15,
                 followUpEnabled: true,

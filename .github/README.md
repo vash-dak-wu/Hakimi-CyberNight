@@ -10,7 +10,7 @@
 
 它把 80 年代昭和 / 九龙赛博夜景的静谧陪伴感，与实用的博朗翻页钟智能闹钟、八接口 AI 语音聊天、双通道独立音量控制和极简三语控制台融为一体——**不填任何 API Key 也能开箱即用**。
 
-> ⬇️ **macOS 免编译直接下载（v1.0.0 · Apple Silicon & Intel 通用 · 15.3 MB）**：[点击直接下载 `Hakimi-CyberNight-v1.0.0-macOS-Universal.zip`](https://github.com/vash-dak-wu/Hakimi-CyberNight/releases/download/v1.0.0/Hakimi-CyberNight-v1.0.0-macOS-Universal.zip)（解压后右键 `Install-Hakimi.command` → 打开即可，无需终端与 Xcode｜[查看所有版本 Releases](https://github.com/vash-dak-wu/Hakimi-CyberNight/releases)）
+> ⬇️ **macOS 免编译直接下载（v1.0.1 · Apple Silicon & Intel 通用 · 15.3 MB）**：[点击直接下载 `Hakimi-CyberNight-v1.0.1-macOS-Universal.zip`](https://github.com/vash-dak-wu/Hakimi-CyberNight/releases/download/v1.0.1/Hakimi-CyberNight-v1.0.1-macOS-Universal.zip)（解压后右键 `Install-Hakimi.command` → 打开即可，无需终端与 Xcode｜[查看所有版本 Releases](https://github.com/vash-dak-wu/Hakimi-CyberNight/releases)）
 
 ---
 
@@ -51,7 +51,7 @@ https://github.com/user-attachments/assets/8abaaeae-3c4c-4c0b-844d-292478dac63a
 - **博朗机械翻页钟 Hero**：实时显示当前倒计时、预计到点时间与进度条，右上角 `×` 随时取消。
 - **快捷倒计时（一级卡片）**：可复用预设模板，支持 `+ 新建倒计时`、外置红色删除按钮与一键 **`▶ 开始`**（立即从当前时间开表）；点击行可编辑时长及提醒规则。
 - **定时闹钟（按星期 / 指定日期）**：单一调度引擎支持每周重复独立多开关与指定日历日期单次提醒；统一 **`1 分钟 ～ 30 天`** 提前提醒（分钟 / 小时 / 天）；外置红色删除按钮，并内置「暂停自动提醒」一键静默。
-- **三阶段递进督促与返回确认语音**：`返回工作` 类在点击「我回来了」后支持随机抽查、15 分钟后复查与活跃复核；`通用提醒` 类点「收到」即结束。共 7 套星小喵交互回应语音，文字与语音 1:1 同步。
+- **统一闹钟模型 + 自适应弹窗 + 7 条回应语音**：移除冗余的「返回工作 / 通用提醒」分类与无用下拉项，所有参数所见即所得（`再次提醒` 与 `复核间隔` 填 `0` 即关闭）；未开抽查/复核时弹窗仅显示 `收到 / 延长…`，开启后显示 `我回来了 / 延长… / 结束`，7 套星小喵回应语音完整保留。
 - **独立双音量控制（0%–100%）+ 免打扰静默启动**：在 Tab 1「音量设置」与 Tab 3「桌宠外观」分别调节 **哈基米语音音量** 与 **提示音效音量**，任一拖至 `0%` 可静音而不中断气泡文字；免打扰时段内启动、切主题与非忽略型休眠补响均保持静默。
 
 ### 4. 八接口 AI 大脑（下拉菜单）+ 四合一 TTS 语音 + 中 / 英 / 日三语控制台
@@ -88,7 +88,7 @@ Tab 3「人设与台词」默认内置 **1 套基础人设「傲娇猫娘」**�
 
 ### 方式 A：macOS 免编译一键安装（推荐，无需终端和 Xcode）
 适合不懂命令行的新手，包内已内置 **Apple Silicon (M1–M4) + Intel 通用二进制**（`macOS 14.0+`）：
-1. [点击直接下载 **`Hakimi-CyberNight-v1.0.0-macOS-Universal.zip`**（15.3 MB）](https://github.com/vash-dak-wu/Hakimi-CyberNight/releases/download/v1.0.0/Hakimi-CyberNight-v1.0.0-macOS-Universal.zip)（也可前往 [GitHub Releases](https://github.com/vash-dak-wu/Hakimi-CyberNight/releases/latest) 查看历史版本）并双击解压。
+1. [点击直接下载 **`Hakimi-CyberNight-v1.0.1-macOS-Universal.zip`**（15.3 MB）](https://github.com/vash-dak-wu/Hakimi-CyberNight/releases/download/v1.0.1/Hakimi-CyberNight-v1.0.1-macOS-Universal.zip)（也可前往 [GitHub Releases](https://github.com/vash-dak-wu/Hakimi-CyberNight/releases/latest) 查看历史版本）并双击解压。
 2. 打开解压后的文件夹，**右键点击 `Install-Hakimi.command` → 打开**（如 macOS 提示未公证开发者，点「仍要打开」或在「系统设置 → 隐私与安全性」点「仍要打开」）。
 3. 重启或刷新 Antigravity → 打开 **Plugins（插件）** → 选中 **哈基米赛博夜城（Hakimi Cyber Night）** → 点击任意主题上的 **Apply**。安装完成后可安全删除下载目录里的压缩包与解压文件夹。
 
@@ -108,7 +108,7 @@ Tab 3「人设与台词」默认内置 **1 套基础人设「傲娇猫娘」**�
    git clone https://github.com/vash-dak-wu/Hakimi-CyberNight.git
    cd Hakimi-CyberNight
 
-   # 自动链接到 Antigravity 插件目录、编译 HakimiPet.app、运行 36 项自检并注册 LaunchAgent
+   # 自动链接到 Antigravity 插件目录、编译 HakimiPet.app、运行 42 项自检并注册 LaunchAgent
    ./scripts/install.sh
    ```
 2. **在 Antigravity 中启用主题**：重启或刷新 Antigravity → 打开 **Plugins（插件）** → 选中 **哈基米赛博夜城（Hakimi Cyber Night）** → 点击任意一套主题预设（昭和晴/雨、九龙晴/雨）上的 **Apply** 即可生效。
@@ -127,7 +127,7 @@ git clone https://github.com/vash-dak-wu/Hakimi-CyberNight.git "%USERPROFILE%\.g
 # 编译 Apple Silicon + Intel 通用二进制（Universal Binary）
 HAKIMI_UNIVERSAL=1 ./scripts/build.sh
 
-# 运行内置 36 项自检套件（穿透热区、悬停保持、原生滑块、双音量、免打扰、8 接口路由与安全校验）
+# 运行内置 42 项自检套件（穿透热区、悬停保持、原生滑块、双音量、免打扰、8 接口路由与安全校验）
 ./pet/HakimiPet.app/Contents/MacOS/HakimiPet --verify-v8
 
 # 安装但不启用开机自启
@@ -176,9 +176,9 @@ HAKIMI_UNIVERSAL=1 ./scripts/build.sh
 ### 第三步：定时闹钟与统一 30 天提前提醒编辑器
 ![定时闹钟编辑器红框指引](../docs/images/guide_03_alarm_editor.png)
 - **① 模式切换**：在「按星期重复」与「指定日期」之间切换。
-- **② 日期与响铃时间**：设定单次日历日期或重复星期与目标时刻。
-- **③ 类型与提前提醒**：「返回工作」含回神抽查，「通用提醒」收到即止；提前提醒统一支持 `1 分钟 ～ 30 天`。
-- **④ 追催与免打扰策略**：配置再次提醒间隔、延长上限（可设不设上限）及是否忽略免打扰时段。
+- **② 日期与纯数字响铃时间**：设定单次日历日期或重复星期；小时 `0–23`、分钟 `0–59` 直接键盘输入（实时校验、越界标红）。
+- **③ 提前提醒**：统一支持 `1 分钟 ～ 30 天`（分钟 / 小时 / 天直接数字输入）。
+- **④ 再次提醒、抽查与免打扰**：`再次提醒` 支持 `0 = 关闭`；可独立开关 `延长上限`、`随机抽查`、`15 分钟后复查` 与 `忽略免打扰时段`。
 
 ### 第四步：八接口 AI 大脑与四合一语音引擎（Tab 2）
 ![接口与模型红框指引](../docs/images/guide_04_tab2_api.png)

@@ -57,10 +57,66 @@ final class AlarmEngine {
            let loaded = try? dec.decode(AlarmStoreData.self, from: raw),
            !loaded.alarmModes.isEmpty {
             self.data = loaded
+            var needsSave = false
             if self.data.scheduledRules == nil {
                 self.data.scheduledRules = ScheduledAlarmRule.starterExamples()
-                save()
+                needsSave = true
             }
+            // One-time schemaVersion 2 -> 3 migration: unify AlarmKind into orthogonal knobs!
+            if self.data.schemaVersion < 3 {
+                for i in self.data.alarmModes.indices {
+                    let m = self.data.alarmModes[i]
+                    if m.defaultKind == .general {
+                        self.data.alarmModes[i].enableRandomCheckIn = false
+                        self.data.alarmModes[i].enableSurpriseCheck = false
+                        self.data.alarmModes[i].stage3VerifyMin = 0
+                        if m.id == "mode_power_nap" && m.followUpIntervalMin == 5 && m.maxSnoozeMinutes == 10 {
+                            self.data.alarmModes[i].followUpIntervalMin = 0
+                            self.data.alarmModes[i].followUpEnabled = false
+                            self.data.alarmModes[i].maxSnoozeMinutes = 0
+                        }
+                    }
+                    if !self.data.alarmModes[i].followUpEnabled {
+                        self.data.alarmModes[i].followUpIntervalMin = 0
+                    }
+                    self.data.alarmModes[i].followUpIntervalMin = max(0, min(60, self.data.alarmModes[i].followUpIntervalMin))
+                    self.data.alarmModes[i].followUpEnabled = (self.data.alarmModes[i].followUpIntervalMin > 0)
+                    self.data.alarmModes[i].stage3VerifyMin = max(0, min(60, self.data.alarmModes[i].stage3VerifyMin))
+                    self.data.alarmModes[i].defaultKind = nil
+                }
+                for i in self.data.alarms.indices {
+                    if self.data.alarms[i].kind == .general {
+                        self.data.alarms[i].enableRandomCheckIn = false
+                        self.data.alarms[i].enableSurpriseCheck = false
+                        self.data.alarms[i].stage3VerifyMin = 0
+                    }
+                    if !self.data.alarms[i].followUpEnabled {
+                        self.data.alarms[i].followUpIntervalMin = 0
+                    }
+                    self.data.alarms[i].followUpIntervalMin = max(0, min(60, self.data.alarms[i].followUpIntervalMin))
+                    self.data.alarms[i].followUpEnabled = (self.data.alarms[i].followUpIntervalMin > 0)
+                    self.data.alarms[i].stage3VerifyMin = max(0, min(60, self.data.alarms[i].stage3VerifyMin))
+                    self.data.alarms[i].kind = nil
+                }
+                if var rules = self.data.scheduledRules {
+                    for i in rules.indices {
+                        if rules[i].kind == .general {
+                            rules[i].enableRandomCheckIn = false
+                            rules[i].enableSurpriseCheck = false
+                        }
+                        if !rules[i].followUpEnabled {
+                            rules[i].followUpIntervalMin = 0
+                        }
+                        rules[i].followUpIntervalMin = max(0, min(60, rules[i].followUpIntervalMin))
+                        rules[i].followUpEnabled = (rules[i].followUpIntervalMin > 0)
+                        rules[i].kind = nil
+                    }
+                    self.data.scheduledRules = rules
+                }
+                self.data.schemaVersion = 3
+                needsSave = true
+            }
+            if needsSave { save() }
         } else {
             // One-time clean import of legacy nudge.json times/away-minutes into starter modes!
             let modes = AlarmModePreset.builtInStarterModes(
@@ -69,7 +125,7 @@ final class AlarmEngine {
                 importedWeekend: legacyNudgeConfig.weekendTimes
             )
             self.data = AlarmStoreData(
-                schemaVersion: 2,
+                schemaVersion: 3,
                 activeModeId: modes[0].id,
                 quietHours: legacyNudgeConfig.quietHours.isEmpty ? "23:30-09:00" : legacyNudgeConfig.quietHours,
                 backgroundSchedulesPaused: !legacyNudgeConfig.enabled,
@@ -157,7 +213,13 @@ final class AlarmEngine {
 
     func saveMode(_ preset: AlarmModePreset) {
         var clean = preset
-        clean.maxSnoozeMinutes = clean.maxSnoozeMinutes <= 0 ? 0 : max(5, min(180, clean.maxSnoozeMinutes))
+        clean.defaultKind = nil
+        clean.defaultDurationMin = max(1, min(1440, clean.defaultDurationMin))
+        clean.followUpIntervalMin = max(0, min(60, clean.followUpIntervalMin))
+        clean.followUpEnabled = (clean.followUpIntervalMin > 0)
+        clean.stage3VerifyMin = max(0, min(60, clean.stage3VerifyMin))
+        clean.distractionAwayMin = max(0, min(240, clean.distractionAwayMin))
+        clean.maxSnoozeMinutes = clean.maxSnoozeMinutes <= 0 ? 0 : max(1, min(180, clean.maxSnoozeMinutes))
         clean.preReminderMinutes = max(0, min(43200, clean.preReminderMinutes))
         if let idx = data.alarmModes.firstIndex(where: { $0.id == clean.id }) {
             data.alarmModes[idx] = clean
@@ -198,12 +260,14 @@ final class AlarmEngine {
 
     func saveScheduledRule(_ rule: ScheduledAlarmRule) {
         var clean = rule
+        clean.kind = nil
         clean.label = clean.label.trimmingCharacters(in: .whitespacesAndNewlines)
-        if clean.label.isEmpty { clean.label = clean.kind == .returnWork ? "返回工作" : "定时提醒" }
+        if clean.label.isEmpty { clean.label = "定时提醒" }
         let trimmedDate = clean.specificDateYMD?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         clean.specificDateYMD = trimmedDate.isEmpty ? nil : trimmedDate
-        clean.maxSnoozeMinutes = clean.maxSnoozeMinutes <= 0 ? 0 : max(5, min(180, clean.maxSnoozeMinutes))
-        clean.followUpIntervalMin = max(1, min(60, clean.followUpIntervalMin))
+        clean.maxSnoozeMinutes = clean.maxSnoozeMinutes <= 0 ? 0 : max(1, min(180, clean.maxSnoozeMinutes))
+        clean.followUpIntervalMin = max(0, min(60, clean.followUpIntervalMin))
+        clean.followUpEnabled = (clean.followUpIntervalMin > 0)
         clean.preReminderMinutes = max(0, min(43200, clean.preReminderMinutes))
         clean.weekdays = Array(Set(clean.weekdays.filter { (1...7).contains($0) })).sorted()
         var list = data.scheduledRules ?? []
@@ -323,12 +387,12 @@ final class AlarmEngine {
                         let syntheticRec = AlarmRecord(
                             id: "pre_\(rule.id)_\(Int(now.timeIntervalSince1970))",
                             label: rule.label, source: "scheduled", modeId: activeMode.id,
-                            kind: rule.kind, status: .scheduled, createdAt: now, triggerAt: fireDate,
+                            kind: nil, status: .scheduled, createdAt: now, triggerAt: fireDate,
                             preReminderEnabled: true, preReminderMinutes: rule.preReminderMinutes, preReminderFired: true,
-                            followUpEnabled: false, followUpIntervalMin: rule.followUpIntervalMin, maxFollowUps: 0,
+                            followUpEnabled: false, followUpIntervalMin: max(0, min(60, rule.followUpIntervalMin)), maxFollowUps: 0,
                             escalationStep: 1, maxSnoozeMinutes: rule.maxSnoozeMinutes, snoozeCount: 0, lastSnoozeMinutes: nil,
                             enableRandomCheckIn: false, enableSurpriseCheck: false,
-                            surpriseCheckDelayMin: activeMode.surpriseCheckDelayMin, stage3VerifyMin: activeMode.stage3VerifyMin,
+                            surpriseCheckDelayMin: activeMode.surpriseCheckDelayMin, stage3VerifyMin: 0,
                             quietHoursOverride: rule.quietHoursOverride, toneStyle: activeMode.toneStyle,
                             customMessage: nil, cachedAudioFile: nil, lastFiredAt: nil, nextFollowUpAt: nil,
                             provisionalStartAt: nil, checkInAt: nil, checkInConfirmed: false,
@@ -351,29 +415,33 @@ final class AlarmEngine {
             }
 
             let id = "sched_fire_\(Int(now.timeIntervalSince1970))_\(Int.random(in: 100...999))"
+            let ruleFollowUpMin = (rule.followUpEnabled && rule.followUpIntervalMin > 0) ? min(60, rule.followUpIntervalMin) : 0
+            let ruleStage3VerifyMin = (ruleFollowUpMin > 0 && (rule.enableRandomCheckIn || rule.enableSurpriseCheck))
+                ? max(0, min(60, activeMode.stage3VerifyMin))
+                : 0
             let rec = AlarmRecord(
                 id: id,
                 label: rule.label,
                 source: "scheduled",
                 modeId: activeMode.id,
-                kind: rule.kind,
+                kind: nil,
                 status: .scheduled,
                 createdAt: now,
                 triggerAt: fireDate,
                 preReminderEnabled: rule.preReminderEnabled && rule.preReminderMinutes > 0,
                 preReminderMinutes: rule.preReminderMinutes,
                 preReminderFired: true, // Handled independently above!
-                followUpEnabled: rule.followUpEnabled,
-                followUpIntervalMin: max(1, rule.followUpIntervalMin),
+                followUpEnabled: ruleFollowUpMin > 0,
+                followUpIntervalMin: ruleFollowUpMin,
                 maxFollowUps: max(0, rule.maxFollowUps),
                 escalationStep: 1,
-                maxSnoozeMinutes: rule.maxSnoozeMinutes <= 0 ? 0 : max(5, min(180, rule.maxSnoozeMinutes)),
+                maxSnoozeMinutes: rule.maxSnoozeMinutes <= 0 ? 0 : max(1, min(180, rule.maxSnoozeMinutes)),
                 snoozeCount: 0,
                 lastSnoozeMinutes: nil,
-                enableRandomCheckIn: (rule.kind == .returnWork) ? rule.enableRandomCheckIn : false,
-                enableSurpriseCheck: (rule.kind == .returnWork) ? rule.enableSurpriseCheck : false,
+                enableRandomCheckIn: rule.enableRandomCheckIn,
+                enableSurpriseCheck: rule.enableSurpriseCheck,
                 surpriseCheckDelayMin: max(1, activeMode.surpriseCheckDelayMin),
-                stage3VerifyMin: max(1, activeMode.stage3VerifyMin),
+                stage3VerifyMin: ruleStage3VerifyMin,
                 quietHoursOverride: rule.quietHoursOverride,
                 toneStyle: activeMode.toneStyle,
                 customMessage: nil,
@@ -409,6 +477,7 @@ final class AlarmEngine {
         atHHMM: String?,
         source: String,
         kindOverride: AlarmKind? = nil,
+        simpleOverride: Bool = false,
         preReminderOverride: Int? = nil,
         customMessage: String? = nil,
         now: Date = Date()
@@ -426,9 +495,11 @@ final class AlarmEngine {
             return .failure(NSError(domain: "Alarm", code: 2, userInfo: [NSLocalizedDescriptionKey: L10n.alarmErrFormat(currentLanguage)]))
         }
 
-        let resolvedKind = kindOverride ?? mode.defaultKind
-        let enableCheck = (resolvedKind == .returnWork) ? mode.enableRandomCheckIn : false
-        let enableSurprise = (resolvedKind == .returnWork) ? mode.enableSurpriseCheck : false
+        let isSimple = simpleOverride || (kindOverride == .general)
+        let followUpMin = isSimple ? 0 : (mode.followUpEnabled ? max(0, min(60, mode.followUpIntervalMin)) : 0)
+        let enableCheck = isSimple ? false : mode.enableRandomCheckIn
+        let enableSurprise = isSimple ? false : mode.enableSurpriseCheck
+        let verifyMin = isSimple ? 0 : max(0, min(60, mode.stage3VerifyMin))
         let preMin = preReminderOverride ?? (mode.preReminderEnabled ? mode.preReminderMinutes : 0)
         let preEnabled = preMin > 0
         // Skip pre-reminder cleanly if alarm duration <= preReminderMinutes!
@@ -442,24 +513,24 @@ final class AlarmEngine {
             label: cleanLabel,
             source: source,
             modeId: mode.id,
-            kind: resolvedKind,
+            kind: nil,
             status: .scheduled,
             createdAt: now,
             triggerAt: triggerDate,
             preReminderEnabled: preEnabled,
             preReminderMinutes: preMin,
             preReminderFired: skipPre,
-            followUpEnabled: mode.followUpEnabled,
-            followUpIntervalMin: max(1, mode.followUpIntervalMin),
+            followUpEnabled: followUpMin > 0,
+            followUpIntervalMin: followUpMin,
             maxFollowUps: max(0, mode.maxFollowUps),
             escalationStep: 1,
-            maxSnoozeMinutes: mode.maxSnoozeMinutes <= 0 ? 0 : max(5, min(180, mode.maxSnoozeMinutes)),
+            maxSnoozeMinutes: mode.maxSnoozeMinutes <= 0 ? 0 : max(1, min(180, mode.maxSnoozeMinutes)),
             snoozeCount: 0,
             lastSnoozeMinutes: nil,
             enableRandomCheckIn: enableCheck,
             enableSurpriseCheck: enableSurprise,
             surpriseCheckDelayMin: max(1, mode.surpriseCheckDelayMin),
-            stage3VerifyMin: max(1, mode.stage3VerifyMin),
+            stage3VerifyMin: verifyMin,
             quietHoursOverride: mode.quietHoursOverride,
             toneStyle: mode.toneStyle,
             customMessage: customMessage,
@@ -516,7 +587,6 @@ final class AlarmEngine {
             delayMin: mode.defaultDurationMin,
             atHHMM: nil,
             source: source,
-            kindOverride: mode.defaultKind,
             now: now
         )
         if case .failure = res {
@@ -528,21 +598,22 @@ final class AlarmEngine {
     func triggerTestRing(modeId: String) {
         let mode = data.alarmModes.first(where: { $0.id == modeId }) ?? activeMode
         let now = Date()
+        let followUpMin = mode.followUpEnabled ? max(0, min(60, mode.followUpIntervalMin)) : 0
         let rec = AlarmRecord(
             id: "test_\(Int(now.timeIntervalSince1970))",
             label: "试响测试 · \(mode.defaultLabel)",
             source: "manual",
             modeId: mode.id,
-            kind: mode.defaultKind,
+            kind: nil,
             status: .ringing,
             createdAt: now,
             triggerAt: now,
             preReminderEnabled: false, preReminderMinutes: 0, preReminderFired: true,
-            followUpEnabled: mode.followUpEnabled, followUpIntervalMin: mode.followUpIntervalMin, maxFollowUps: mode.maxFollowUps,
-            escalationStep: 1, maxSnoozeMinutes: mode.maxSnoozeMinutes <= 0 ? 0 : max(5, min(180, mode.maxSnoozeMinutes)), snoozeCount: 0, lastSnoozeMinutes: nil,
-            enableRandomCheckIn: mode.defaultKind == .returnWork && mode.enableRandomCheckIn,
-            enableSurpriseCheck: mode.defaultKind == .returnWork && mode.enableSurpriseCheck,
-            surpriseCheckDelayMin: mode.surpriseCheckDelayMin, stage3VerifyMin: mode.stage3VerifyMin,
+            followUpEnabled: followUpMin > 0, followUpIntervalMin: followUpMin, maxFollowUps: mode.maxFollowUps,
+            escalationStep: 1, maxSnoozeMinutes: mode.maxSnoozeMinutes <= 0 ? 0 : max(1, min(180, mode.maxSnoozeMinutes)), snoozeCount: 0, lastSnoozeMinutes: nil,
+            enableRandomCheckIn: mode.enableRandomCheckIn,
+            enableSurpriseCheck: mode.enableSurpriseCheck,
+            surpriseCheckDelayMin: mode.surpriseCheckDelayMin, stage3VerifyMin: max(0, min(60, mode.stage3VerifyMin)),
             quietHoursOverride: true, toneStyle: mode.toneStyle,
             customMessage: nil, cachedAudioFile: nil, lastFiredAt: now, nextFollowUpAt: nil,
             provisionalStartAt: nil, checkInAt: nil, checkInConfirmed: false, surpriseCheckAt: nil, stage3VerifyAt: nil,
@@ -553,7 +624,10 @@ final class AlarmEngine {
         data.alarms.append(rec)
         appendHistory(kind: "test_ring", reason: "试响模式「\(mode.name)」", outcome: "已触发 Stage 1")
         save()
-        emitRespectingMic(.stageFire(rec, stage: 1, text: "叮咚～这是「\(mode.name)」模式试响哦！现在可以点回来啦、延长、或者彻底关闭✨", voiceKey: "alarm_t0", loopMusic: false))
+        let testText = rec.hasActiveChecksNow
+            ? "叮咚～这是「\(mode.name)」模式试响哦！现在可以点我回来了、延长、或者结束试试✨"
+            : "叮咚～这是「\(mode.name)」模式试响哦！现在可以点收到或延长试试✨"
+        emitRespectingMic(.stageFire(rec, stage: 1, text: testText, voiceKey: "alarm_t0", loopMusic: false))
     }
 
     enum SnoozeResult {
@@ -569,16 +643,21 @@ final class AlarmEngine {
             return .overCap(data.alarms[idx], requested: minutes, cap: cap)
         }
         let clamped = (cap == 0) ? max(1, min(720, minutes)) : max(1, minutes)
+        let hasFollowUp = data.alarms[idx].followUpEnabled && data.alarms[idx].followUpIntervalMin > 0
         data.alarms[idx].snoozeCount += 1
         data.alarms[idx].lastSnoozeMinutes = clamped
-        data.alarms[idx].escalationStep = min(3, data.alarms[idx].escalationStep + 1)
+        if hasFollowUp {
+            data.alarms[idx].escalationStep = min(3, data.alarms[idx].escalationStep + 1)
+        } else {
+            data.alarms[idx].escalationStep = 1
+        }
         data.alarms[idx].triggerAt = now.addingTimeInterval(Double(clamped) * 60.0)
         data.alarms[idx].nextFollowUpAt = nil
         data.alarms[idx].status = .snoozed
         stage3LoopStartedAt = nil
         onEvent?(.stopAudioNow)
         let rec = data.alarms[idx]
-        appendHistory(kind: "snooze", reason: "「\(rec.label)」延长 \(clamped) 分钟", outcome: "下次进入第 \(rec.escalationStep) 阶段")
+        appendHistory(kind: "snooze", reason: "「\(rec.label)」延长 \(clamped) 分钟", outcome: hasFollowUp ? "下次进入第 \(rec.escalationStep) 阶段" : "延长后单次提醒")
         save()
         return .ok(rec, clamped)
     }
@@ -590,8 +669,8 @@ final class AlarmEngine {
         stage3LoopStartedAt = nil
         onEvent?(.stopAudioNow)
 
-        // General reminders finish immediately!
-        if rec.kind == .general || explicitGeneralDone {
+        // Explicit finish (Console "完成" or popup "结束") ends immediately!
+        if explicitGeneralDone {
             data.alarms[idx].status = .acknowledged
             clearCheckpoints(at: idx)
             onCleanupCachedAudio?(rec.cachedAudioFile)
@@ -600,20 +679,21 @@ final class AlarmEngine {
             return data.alarms[idx]
         }
 
-        // Stage 3 looping alarm -> tighter 5-Min Verification Loop (`verifying_stage3`)!
-        if rec.escalationStep >= 3 && (rec.status == .ringing || rec.status == .awaitingFollowup) {
+        // Stage 3 alarm with Stage 3 verification enabled -> `verifying_stage3`!
+        // If `stage3VerifyMin == 0`, falls through to check-in/surprise toggles below before `.acknowledged`.
+        if rec.escalationStep >= 3 && rec.stage3VerifyMin > 0 && (rec.status == .ringing || rec.status == .awaitingFollowup) {
             data.alarms[idx].status = .verifyingStage3
             data.alarms[idx].nextFollowUpAt = nil
             data.alarms[idx].checkInAt = nil
             data.alarms[idx].surpriseCheckAt = nil
-            data.alarms[idx].stage3VerifyAt = now.addingTimeInterval(Double(max(1, rec.stage3VerifyMin)) * 60.0)
+            data.alarms[idx].stage3VerifyAt = now.addingTimeInterval(Double(rec.stage3VerifyMin) * 60.0)
             appendHistory(kind: "verify_start", reason: "「\(rec.label)」停止循环铃声", outcome: "进入 \(rec.stage3VerifyMin) 分钟活跃复核")
             save()
             return data.alarms[idx]
         }
 
-        // Stage 1 or Stage 2 return_work -> `provisional_working` (Random Check-In + 15m Surprise Check)!
-        if rec.enableSurpriseCheck || rec.enableRandomCheckIn {
+        // Post-ack checks enabled -> `provisional_working` (Random Check-In and/or 15m Surprise Check)!
+        if rec.hasAnyPostAckCheck {
             data.alarms[idx].status = .provisionalWorking
             data.alarms[idx].nextFollowUpAt = nil
             data.alarms[idx].provisionalStartAt = now
@@ -626,7 +706,7 @@ final class AlarmEngine {
             return data.alarms[idx]
         }
 
-        // Neither check enabled -> immediate ack
+        // Zero post-ack checks -> immediate ack!
         data.alarms[idx].status = .acknowledged
         clearCheckpoints(at: idx)
         onCleanupCachedAudio?(rec.cachedAudioFile)
@@ -638,8 +718,16 @@ final class AlarmEngine {
     func confirmRandomCheckIn(alarmId: String?) {
         guard let idx = data.alarms.firstIndex(where: { (alarmId == nil || $0.id == alarmId) && $0.status == .provisionalWorking }) else { return }
         data.alarms[idx].checkInConfirmed = true
-        data.alarms[idx].checkInAt = nil // Checkpoint A done; Checkpoint B (`surpriseCheckAt`) STAYS ARMED!
-        appendHistory(kind: "checkin_ok", reason: "「\(data.alarms[idx].label)」随机抽查", outcome: "已回应「是的」（突击检查继续待命）")
+        data.alarms[idx].checkInAt = nil
+        if data.alarms[idx].surpriseCheckAt == nil {
+            let cached = data.alarms[idx].cachedAudioFile
+            data.alarms[idx].status = .acknowledged
+            clearCheckpoints(at: idx)
+            onCleanupCachedAudio?(cached)
+            appendHistory(kind: "checkin_ok", reason: "「\(data.alarms[idx].label)」随机抽查", outcome: "已回应「是的」· 完成")
+        } else {
+            appendHistory(kind: "checkin_ok", reason: "「\(data.alarms[idx].label)」随机抽查", outcome: "已回应「是的」（突击检查继续待命）")
+        }
         save()
     }
 
@@ -717,8 +805,8 @@ final class AlarmEngine {
 
         for d in directives {
             switch d {
-            case .set(let delayMin, let atHHMM, let label, let kind, let preMin):
-                switch createAlarm(label: label, delayMin: delayMin, atHHMM: atHHMM, source: "llm", kindOverride: kind, preReminderOverride: preMin) {
+            case .set(let delayMin, let atHHMM, let label, let kind, let preMin, let simple):
+                switch createAlarm(label: label, delayMin: delayMin, atHHMM: atHHMM, source: "llm", kindOverride: kind, simpleOverride: simple, preReminderOverride: preMin) {
                 case .success(let rec):
                     chips.append("⏰ 已设 \(tf.string(from: rec.triggerAt)) · \(rec.label)")
                 case .failure(let err):
@@ -794,10 +882,10 @@ final class AlarmEngine {
             }
         }
 
-        // Implicit AG Focus Auto-Return (ZERO voice/text required!)
+        // Implicit AG Focus Auto-Return (ZERO voice/text required; only for alarms with active post-ack checks!)
         if let focusStart = agContinuousFocusStart, !isSnoozePopoverOpen {
             let focusDur = now.timeIntervalSince(focusStart)
-            for rec in data.alarms where rec.kind == .returnWork && (rec.status == .ringing || rec.status == .awaitingFollowup) {
+            for rec in data.alarms where rec.hasActiveChecksNow && (rec.status == .ringing || rec.status == .awaitingFollowup) {
                 let snapFocusSec = rec.provisionalFocusSec ?? activeMode.provisionalFocusSec
                 let needed: Double = (rec.escalationStep >= 3) ? 5.0 : Double(max(5, snapFocusSec))
                 if focusDur >= needed {
@@ -834,8 +922,8 @@ final class AlarmEngine {
             // 2) Main Alarm Fire (`scheduled` or `snoozed` reached `triggerAt`)
             if (status == .scheduled || status == .snoozed), now >= rec.triggerAt {
                 if !rec.quietHoursOverride && isInQuietHours(data.quietHours, now: now) { continue }
-                // Early return check (Stage 1 `return_work` while ALREADY actively working in Antigravity!)
-                if rec.kind == .returnWork && rec.escalationStep == 1 && antigravityIsActive && idleSec < 20.0 {
+                // Early return check (Stage 1 with post-ack checks while ALREADY actively working in Antigravity!)
+                if rec.hasAnyPostAckCheck && rec.escalationStep == 1 && antigravityIsActive && idleSec < 20.0 {
                     data.alarms[idx].status = .provisionalWorking
                     data.alarms[idx].provisionalStartAt = now
                     data.alarms[idx].checkInAt = rec.enableRandomCheckIn ? now.addingTimeInterval(Double.random(in: 150.0 ... 390.0)) : nil
@@ -850,10 +938,10 @@ final class AlarmEngine {
             }
 
             // 3) Escalation Follow-Up (`ringing` ignored past popup -> `awaitingFollowup` -> next stage!)
-            if status == .ringing, rec.followUpEnabled, rec.escalationStep < 3, !isSnoozePopoverOpen {
+            if status == .ringing, rec.followUpEnabled, rec.followUpIntervalMin > 0, rec.escalationStep < 3, !isSnoozePopoverOpen {
                 if let fired = rec.lastFiredAt, now.timeIntervalSince(fired) >= 20.0 {
                     data.alarms[idx].status = .awaitingFollowup
-                    data.alarms[idx].nextFollowUpAt = now.addingTimeInterval(Double(max(1, rec.followUpIntervalMin)) * 60.0)
+                    data.alarms[idx].nextFollowUpAt = now.addingTimeInterval(Double(rec.followUpIntervalMin) * 60.0)
                     save()
                 }
             } else if status == .awaitingFollowup, !isSnoozePopoverOpen, let nextAt = rec.nextFollowUpAt, now >= nextAt {
@@ -1010,11 +1098,11 @@ final class AlarmEngine {
     private func evaluateActiveModeBackgroundRules(antigravityIsActive: Bool, idleSec: Double, now: Date) {
         guard !data.backgroundSchedulesPaused else { return }
         guard !isInQuietHours(data.quietHours, now: now) else { return }
-        // Suppress passive nudges during ANY active return_work break (within 4h) or ringing/provisional/verifying alarm!
+        // Suppress passive nudges during ANY active alarm (within 4h) or ringing/provisional/verifying alarm!
         let hasActiveWorkBreak = data.alarms.contains { a in
             guard a.status.isActive else { return false }
             if a.status == .ringing || a.status == .awaitingFollowup || a.status == .provisionalWorking || a.status == .verifyingStage3 { return true }
-            if a.kind == .returnWork && (a.status == .scheduled || a.status == .snoozed) && a.triggerAt.timeIntervalSince(now) <= 14400.0 { return true }
+            if (a.status == .scheduled || a.status == .snoozed) && a.triggerAt.timeIntervalSince(now) <= 14400.0 { return true }
             return false
         }
         guard !hasActiveWorkBreak else { return }

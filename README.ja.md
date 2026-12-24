@@ -10,7 +10,7 @@
 
 昭和／九龍ネオン夜景の落ち着いた雰囲気に、フリップ時計スマートアラーム、8 プロバイダ対応 AI ボイスチャット、音声／効果音の独立音量設定、3 言語対応コンソールを統合。**API キーなしでもそのまま利用できます。**
 
-> ⬇️ **macOS ビルド済み直接ダウンロード（v1.0.0 · Apple Silicon & Intel ユニバーサル · 15.3 MB）**：[`Hakimi-CyberNight-v1.0.0-macOS-Universal.zip` を直接ダウンロード](https://github.com/vash-dak-wu/Hakimi-CyberNight/releases/download/v1.0.0/Hakimi-CyberNight-v1.0.0-macOS-Universal.zip)（解凍して `Install-Hakimi.command` を右クリック→開くだけ、ターミナル＆Xcode 不要｜[全リリース一覧](https://github.com/vash-dak-wu/Hakimi-CyberNight/releases)）
+> ⬇️ **macOS ビルド済み直接ダウンロード（v1.0.1 · Apple Silicon & Intel ユニバーサル · 15.3 MB）**：[`Hakimi-CyberNight-v1.0.1-macOS-Universal.zip` を直接ダウンロード](https://github.com/vash-dak-wu/Hakimi-CyberNight/releases/download/v1.0.1/Hakimi-CyberNight-v1.0.1-macOS-Universal.zip)（解凍して `Install-Hakimi.command` を右クリック→開くだけ、ターミナル＆Xcode 不要｜[全リリース一覧](https://github.com/vash-dak-wu/Hakimi-CyberNight/releases)）
 
 ---
 
@@ -50,7 +50,7 @@ https://github.com/user-attachments/assets/8abaaeae-3c4c-4c0b-844d-292478dac63a
 ### 3. フリップ時計・クイックタイマー＆定時アラーム
 - **クイックタイマー（トップレベルカード）**：`+ 新規タイマー`・外側の赤い削除ボタン・ワンクリック **`▶ 開始`** で即座にカウントダウン開始。
 - **定時アラーム（曜日繰り返し／日付指定）**：独立マルチスイッチ、統一 **`1 分 ～ 30 日`** 事前通知、外側削除ボタン、**自動リマインダー停止** を搭載。
-- **3 段階督促＋7 本の応答ボイス**：`作業に戻る` は「戻った」後にランダム確認・15 分後再確認を実施、`一般リマインダー` は「了解」で即完了。
+- **統一アラームモデル＋可変ポップアップ＋7 本の応答ボイス**：冗長な「作業に戻る／一般リマインダー」切替を廃止し、`再通知`／`確認間隔` は `0` でオフ。確認オフ時は 2 ボタン（`了解`／`延長…`）、オン時は 3 ボタン（`戻った`／`延長…`／`終了`）に自動切替。
 - **音声／効果音の独立音量（0%〜100%）＋おやすみ静音起動**：音声と効果音を個別に調整でき、`0%` にすると吹き出しを残したまま静音化。おやすみ時間中は起動あいさつやテーマ切替通知も鳴りません。
 
 ### 4. 8 プロバイダ LLM ドロップダウン＋4-in-1 TTS＋3 言語コンソール
@@ -85,7 +85,7 @@ Tab 3「ペルソナ」には、同梱 40 本のオフライン音声と 1:1 で
 
 ### 方法 A：macOS ビルド済みワンクリック版（推奨・ターミナル＆Xcode 不要）
 **Apple Silicon (M1〜M4)＋Intel ユニバーサルバイナリ**同梱（`macOS 14.0+`）：
-1. [**`Hakimi-CyberNight-v1.0.0-macOS-Universal.zip` を直接ダウンロード**（15.3 MB）](https://github.com/vash-dak-wu/Hakimi-CyberNight/releases/download/v1.0.0/Hakimi-CyberNight-v1.0.0-macOS-Universal.zip)（または [GitHub Releases](https://github.com/vash-dak-wu/Hakimi-CyberNight/releases/latest)）して解凍します。
+1. [**`Hakimi-CyberNight-v1.0.1-macOS-Universal.zip` を直接ダウンロード**（15.3 MB）](https://github.com/vash-dak-wu/Hakimi-CyberNight/releases/download/v1.0.1/Hakimi-CyberNight-v1.0.1-macOS-Universal.zip)（または [GitHub Releases](https://github.com/vash-dak-wu/Hakimi-CyberNight/releases/latest)）して解凍します。
 2. **`Install-Hakimi.command` を右クリック →「開く」**（Gatekeeper の警告が出た場合は「開く」、または「システム設定 → プライバシーとセキュリティ」から許可してください）。
 3. Antigravity を再起動／更新 → **Plugins（プラグイン）** → **Hakimi Cyber Night** → テーマの **Apply** をクリックします。完了後、ダウンロードフォルダ内の zip と解凍フォルダは削除して構いません。
 
@@ -95,7 +95,7 @@ Tab 3「ペルソナ」には、同梱 40 本のオフライン音声と 1:1 で
    git clone https://github.com/vash-dak-wu/Hakimi-CyberNight.git
    cd Hakimi-CyberNight
 
-   # Antigravity 連携、HakimiPet.app ビルド、36 項目の自己検証、LaunchAgent 登録を実行
+   # Antigravity 連携、HakimiPet.app ビルド、42 項目の自己検証、LaunchAgent 登録を実行
    ./scripts/install.sh
    ```
 2. **Antigravity でテーマを有効化**：Antigravity を再起動／更新 → **Plugins（プラグイン）** を開く → **Hakimi Cyber Night** を選択 → お好みのテーマ（昭和晴／雨・九龍晴／雨）で **Apply** をクリックします。
@@ -152,9 +152,9 @@ HAKIMI_UNIVERSAL=1 ./scripts/build.sh
 ### ステップ 3：定時アラーム・統一 30 日事前通知エディタ
 ![定時アラームエディタ](./docs/images/guide_03_alarm_editor.png)
 - **① モード切替**：「曜日繰り返し」と「日付指定」を切替。
-- **② 日付と時刻**：対象日／曜日と通知時刻を設定。
-- **③ 種別と事前通知**：「作業に戻る」は再確認付き、「一般リマインダー」は確認即完了。事前通知は `1 分〜30 日`。
-- **④ 再通知・おやすみ設定**：再通知間隔・延長上限（無制限可）・おやすみ時間帯の無視を設定。
+- **② 日付と数値直接入力の時刻**：対象日／曜日を選び、時 `0–23`・分 `0–59` を直接入力（リアルタイム検証付き）。
+- **③ 事前通知**：`1 分〜30 日` を数値で直接入力（分／時間／日）。
+- **④ 再通知・確認・おやすみ設定**：再通知間隔（`0 = オフ`）、延長上限（無制限可）、ランダム確認／15 分後再確認、おやすみ無視を設定。
 
 ### ステップ 4：8 プロバイダ LLM と 4-in-1 TTS エンジン（Tab 2）
 ![API・音声タブ](./docs/images/guide_04_tab2_api.png)

@@ -1,7 +1,7 @@
 {
   "name": "hakimi-cyber-night",
   "displayName": "哈基米赛博夜城 · Hakimi Cyber Night",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "32-bit retro cyberpunk pixel-art dark themes exclusively for Antigravity (Showa Clear/Rain & Kowloon Clear/Rain) paired with a native macOS 11-pose 60fps pixel cat-girl desktop pet featuring hover-to-reveal voice chat, click-through hit-testing, Braun flip-clock & weekly smart alarms, 8-provider LLM dropdown (Gemini/DeepSeek/Qwen/Kimi/MiniMax/GLM/OpenAI/Claude), 4-in-1 TTS, dual voice/SFX volume controls, trilingual CN/EN/JA Control Console, and local-only private key storage.",
   "logo": "assets/logo.svg",
   "author": {

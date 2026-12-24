@@ -139,7 +139,12 @@ enum L10n {
         )
     }
     static func hintFollowUp(_ lang: AppLanguage) -> String {
-        t(lang, "到点未回应时，每隔该时间再次提醒。", "Repeats the reminder at this interval when unanswered.", "未応答のとき、この間隔で再通知します。")
+        t(
+            lang,
+            "到点未回应时每隔该时间再次提醒；设为 0 则只提醒一次。",
+            "Repeats at this interval when unanswered; set to 0 to ring once.",
+            "未応答のときこの間隔で再通知します。0 で1回のみ。"
+        )
     }
     static func hintSnoozeCap(_ lang: AppLanguage) -> String {
         t(lang, "每次点击「延长」最多可延长的分钟数。", "Max minutes allowed per Extend click.", "「延長」1回で増やせる最大分数です。")
@@ -194,9 +199,9 @@ enum L10n {
     static func hintStage3Verify(_ lang: AppLanguage) -> String {
         t(
             lang,
-            "停掉循环闹铃后，隔该时间检查一次电脑是否有操作，无操作会重新响铃。",
-            "After stopping the looping alarm, checks activity once after this delay; rings again if idle.",
-            "ループ停止後、この時間後に操作有無を確認し、無操作なら再鳴動します。"
+            "停掉循环闹铃后隔该时间检查一次电脑操作，无操作会重新响铃；设为 0 则关闭复核。",
+            "After stopping the looping alarm, checks activity after this delay; set to 0 to disable.",
+            "ループ停止後に操作有無を確認し、無操作なら再鳴動します。0 でオフ。"
         )
     }
     static func hintAwayTrigger(_ lang: AppLanguage) -> String {
@@ -328,7 +333,7 @@ enum L10n {
     static func fieldDefaultDuration(_ lang: AppLanguage) -> String { t(lang, "默认时长（分钟）", "Default (min)", "既定時間（分）") }
     static func fieldDefaultLabel(_ lang: AppLanguage) -> String { t(lang, "默认文案", "Default Label", "既定ラベル") }
     static func fieldPreReminder(_ lang: AppLanguage) -> String { t(lang, "提前提醒", "Pre-reminder", "事前通知") }
-    static func fieldFollowUp(_ lang: AppLanguage) -> String { t(lang, "再次提醒间隔（分钟）", "Repeat Interval (min)", "再通知間隔（分）") }
+    static func fieldFollowUp(_ lang: AppLanguage) -> String { t(lang, "再次提醒（分钟）", "Repeat (min)", "再通知（分）") }
     static func fieldMaxSnooze(_ lang: AppLanguage) -> String { t(lang, "延长上限（分钟）", "Snooze Cap (min)", "延長上限（分）") }
     static func fieldStage3Verify(_ lang: AppLanguage) -> String { t(lang, "复核间隔（分钟）", "Verify (min)", "再確認（分）") }
     static func fieldAwayTrigger(_ lang: AppLanguage) -> String { t(lang, "离席触发（分钟）", "Away Trigger (min)", "離席検知（分）") }
@@ -596,6 +601,21 @@ enum L10n {
             "事前通知時刻を過ぎています。本アラームは定刻に鳴ります。"
         )
     }
+    static func errInvalidClockTime(_ lang: AppLanguage) -> String {
+        t(lang, "请输入有效时间：小时 0–23，分钟 0–59", "Invalid time: enter hour 0–23 and minute 0–59", "時刻が不正です：時 0–23、分 0–59 を入力してください")
+    }
+    static func errIntRange(_ minVal: Int, _ maxVal: Int, _ lang: AppLanguage) -> String {
+        t(lang, "请输入 \(minVal)–\(maxVal) 之间的整数", "Enter an integer between \(minVal) and \(maxVal)", "\(minVal)〜\(maxVal) の整数を入力してください")
+    }
+    static func errInvalidQuietHours(_ lang: AppLanguage) -> String {
+        t(lang, "格式错误，请输入如 23:30-09:00（留空关闭）", "Invalid format; use HH:MM-HH:MM (e.g. 23:30-09:00) or leave empty", "形式が不正です。23:30-09:00 のように入力（空欄でオフ）")
+    }
+    static func errFixInvalidFields(_ lang: AppLanguage) -> String {
+        t(lang, "请先修正标红的时间输入", "Please fix the highlighted time fields", "赤枠の数値入力を修正してください")
+    }
+    static func zeroMeansOffHint(_ lang: AppLanguage) -> String {
+        t(lang, "0 = 关闭", "0 = Off", "0 = オフ")
+    }
     static func preReminderDurationHuman(_ minutes: Int, _ lang: AppLanguage) -> String {
         let m = max(0, minutes)
         if m == 0 { return off(lang) }
@@ -635,18 +655,31 @@ enum L10n {
         }
     }
     static func scheduledRuleMeta(_ rule: ScheduledAlarmRule, _ lang: AppLanguage) -> String {
-        let preLabel: String? = (rule.preReminderEnabled && rule.preReminderMinutes > 0)
-            ? t(lang, "提前 \(preReminderDurationHuman(rule.preReminderMinutes, lang))", "\(preReminderDurationHuman(rule.preReminderMinutes, lang)) pre", "\(preReminderDurationHuman(rule.preReminderMinutes, lang))前")
-            : nil
-        if rule.kind == .general {
-            if let pl = preLabel {
-                return "\(alarmKind(.general, lang)) · \(pl)"
-            }
-            return alarmKind(.general, lang)
-        }
         var parts: [String] = []
-        if let pl = preLabel { parts.append(pl) }
-        parts.append(t(lang, "再提醒 \(rule.followUpIntervalMin) 分钟", "Follow-up \(rule.followUpIntervalMin)m", "再通知 \(rule.followUpIntervalMin)分"))
+        if rule.preReminderEnabled && rule.preReminderMinutes > 0 {
+            parts.append(t(
+                lang,
+                "提前 \(preReminderDurationHuman(rule.preReminderMinutes, lang))",
+                "\(preReminderDurationHuman(rule.preReminderMinutes, lang)) pre",
+                "\(preReminderDurationHuman(rule.preReminderMinutes, lang))前"
+            ))
+        }
+        if rule.followUpIntervalMin > 0 {
+            parts.append(t(
+                lang,
+                "再提醒 \(rule.followUpIntervalMin) 分钟",
+                "Repeat \(rule.followUpIntervalMin)m",
+                "再通知 \(rule.followUpIntervalMin)分"
+            ))
+        } else {
+            parts.append(t(lang, "提醒一次", "Ring once", "1回のみ"))
+        }
+        if rule.maxSnoozeMinutes == 0 {
+            parts.append(t(lang, "延长不限", "Unlimited snooze", "延長無制限"))
+        }
+        if rule.enableRandomCheckIn || rule.enableSurpriseCheck {
+            parts.append(t(lang, "抽查", "Check-in", "確認あり"))
+        }
         return parts.joined(separator: " · ")
     }
     static func settingsDefaultTimerRule(_ lang: AppLanguage) -> String {
@@ -683,21 +716,32 @@ enum L10n {
         }
     }
     static func quickTimerRuleMeta(_ mode: AlarmModePreset, _ lang: AppLanguage) -> String {
-        let preLabel: String? = (mode.preReminderEnabled && mode.preReminderMinutes > 0)
-            ? t(lang, "提前 \(preReminderDurationHuman(mode.preReminderMinutes, lang))", "\(preReminderDurationHuman(mode.preReminderMinutes, lang)) pre", "\(preReminderDurationHuman(mode.preReminderMinutes, lang))前")
-            : nil
         var parts: [String] = []
-        if mode.defaultKind == .general {
-            parts.append(alarmKind(.general, lang))
+        if mode.preReminderEnabled && mode.preReminderMinutes > 0 {
+            parts.append(t(
+                lang,
+                "提前 \(preReminderDurationHuman(mode.preReminderMinutes, lang))",
+                "\(preReminderDurationHuman(mode.preReminderMinutes, lang)) pre",
+                "\(preReminderDurationHuman(mode.preReminderMinutes, lang))前"
+            ))
         }
-        if let pl = preLabel { parts.append(pl) }
-        if mode.followUpEnabled {
-            parts.append(t(lang, "再提醒 \(mode.followUpIntervalMin) 分钟", "Follow-up \(mode.followUpIntervalMin)m", "再通知 \(mode.followUpIntervalMin)分"))
+        if mode.followUpIntervalMin > 0 {
+            parts.append(t(
+                lang,
+                "再提醒 \(mode.followUpIntervalMin) 分钟",
+                "Repeat \(mode.followUpIntervalMin)m",
+                "再通知 \(mode.followUpIntervalMin)分"
+            ))
+        } else {
+            parts.append(t(lang, "提醒一次", "Ring once", "1回のみ"))
         }
         if mode.maxSnoozeMinutes == 0 {
-            parts.append(t(lang, "延长不限", "No cap", "延長無制限"))
+            parts.append(t(lang, "延长不限", "Unlimited snooze", "延長無制限"))
         } else {
             parts.append(t(lang, "延长上限 \(mode.maxSnoozeMinutes) 分钟", "Cap \(mode.maxSnoozeMinutes)m", "延長上限 \(mode.maxSnoozeMinutes)分"))
+        }
+        if mode.enableRandomCheckIn || mode.enableSurpriseCheck {
+            parts.append(t(lang, "抽查", "Check-in", "確認あり"))
         }
         return parts.joined(separator: " · ")
     }
@@ -1194,6 +1238,9 @@ enum L10n {
     }
     static func bubbleBtnHardClose(_ lang: AppLanguage) -> String {
         t(lang, "彻底关闭", "Dismiss", "閉じる")
+    }
+    static func bubbleBtnEnd(_ lang: AppLanguage) -> String {
+        t(lang, "结束", "End", "終了")
     }
     static func bubbleBtnYesWorking(_ lang: AppLanguage) -> String {
         t(lang, "是的", "Yes, working", "はい、作業中")
