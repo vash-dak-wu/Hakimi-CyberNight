@@ -83,13 +83,24 @@ To turn Hakimi into a **completely different character** (e.g., Gentle Senior, S
 
 ## Quick Start & Build from Source
 
-```bash
-git clone https://github.com/vash-dak-wu/Hakimi-CyberNight.git
-cd Hakimi-CyberNight
+### macOS (Themes + Native Desktop Pet)
+1. Clone and run the installer script:
+   ```bash
+   git clone https://github.com/vash-dak-wu/Hakimi-CyberNight.git
+   cd Hakimi-CyberNight
 
-# Links into Antigravity plugins, builds HakimiPet.app, runs 36 self-tests, and starts LaunchAgent
-./scripts/install.sh
+   # Links into Antigravity plugins, builds HakimiPet.app, runs 36 self-tests, and starts LaunchAgent
+   ./scripts/install.sh
+   ```
+2. **Activate a Theme in Antigravity**: Restart or refresh Antigravity → open **Plugins** → select **Hakimi Cyber Night** → click **Apply** on any of the 4 theme presets (Showa Clear/Rain or Kowloon Clear/Rain).
+
+### Windows (4 Dark Themes Only)
+No shell scripts are needed on Windows. Clone directly into the Antigravity plugins folder, restart Antigravity, then open **Plugins → Hakimi Cyber Night** and apply a theme:
+```powershell
+git clone https://github.com/vash-dak-wu/Hakimi-CyberNight.git "%USERPROFILE%\.gemini\config\plugins\hakimi-cyber-night"
 ```
+
+> *macOS permission note: Local builds use ad-hoc signing (`Signature=adhoc`), so Microphone & Speech Recognition approval persists permanently for the same binary. macOS only prompts once again after you rebuild `HakimiPet.app` during an upgrade (because its CDHash changes).*
 
 ```bash
 # Build for host arch / Universal Binary

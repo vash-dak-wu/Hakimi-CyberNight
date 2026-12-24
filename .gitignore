@@ -12,8 +12,7 @@ pet/voices/personas/
 pet/voices_edge_backup/
 
 # Build artifacts (build locally via ./scripts/build.sh)
-pet/HakimiPet.app/Contents/MacOS/HakimiPet
-pet/HakimiPet.app/Contents/_CodeSignature/
+pet/HakimiPet.app/
 
 # OS & temporary files
 *.part

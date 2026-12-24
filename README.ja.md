@@ -81,13 +81,24 @@ Tab 3「ペルソナ」には、同梱 40 本のオフライン音声と 1:1 で
 
 ## クイックスタート（ソースからのビルド）
 
-```bash
-git clone https://github.com/vash-dak-wu/Hakimi-CyberNight.git
-cd Hakimi-CyberNight
+### macOS（テーマ＋ネイティブデスクトップペット）
+1. クローンしてインストールスクリプトを実行：
+   ```bash
+   git clone https://github.com/vash-dak-wu/Hakimi-CyberNight.git
+   cd Hakimi-CyberNight
 
-# Antigravity 連携、HakimiPet.app ビルド、36 項目の自己検証、LaunchAgent 登録を実行
-./scripts/install.sh
+   # Antigravity 連携、HakimiPet.app ビルド、36 項目の自己検証、LaunchAgent 登録を実行
+   ./scripts/install.sh
+   ```
+2. **Antigravity でテーマを有効化**：Antigravity を再起動／更新 → **Plugins（プラグイン）** を開く → **Hakimi Cyber Night** を選択 → お好みのテーマ（昭和晴／雨・九龍晴／雨）で **Apply** をクリックします。
+
+### Windows（4 種の暗夜テーマのみ）
+Windows では `.sh` スクリプト不要です。プラグインフォルダへ直接クローンして Antigravity を再起動し、**Plugins → Hakimi Cyber Night** からテーマを適用してください：
+```powershell
+git clone https://github.com/vash-dak-wu/Hakimi-CyberNight.git "%USERPROFILE%\.gemini\config\plugins\hakimi-cyber-night"
 ```
+
+> *macOS 権限について：ローカルビルドは ad-hoc 署名（`Signature=adhoc`）のため、マイク・音声認識の許可は同一バイナリであれば永続的に保持されます。アップグレード等で `HakimiPet.app` を再ビルドした場合のみ（CDHash 変更により）一度だけ再確認が表示されます。*
 
 ```bash
 ./scripts/build.sh

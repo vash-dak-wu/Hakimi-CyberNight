@@ -92,13 +92,21 @@ Tab 3「人设与台词」默认内置 **1 套基础人设「傲娇猫娘」**�
   ```
 - *可选*：若使用 `Edge Neural TTS`，需安装 Python 3 与 `edge-tts`（`pip3 install edge-tts`；未安装时会自动静默回退到 macOS 系统语音）。
 
-### 一键构建并安装
-```bash
-git clone https://github.com/vash-dak-wu/Hakimi-CyberNight.git
-cd Hakimi-CyberNight
+### 一键构建并安装（macOS）
+1. 克隆并运行安装脚本：
+   ```bash
+   git clone https://github.com/vash-dak-wu/Hakimi-CyberNight.git
+   cd Hakimi-CyberNight
 
-# 自动链接到 Antigravity 插件目录、编译 HakimiPet.app、运行 36 项自检并注册 LaunchAgent
-./scripts/install.sh
+   # 自动链接到 Antigravity 插件目录、编译 HakimiPet.app、运行 36 项自检并注册 LaunchAgent
+   ./scripts/install.sh
+   ```
+2. **在 Antigravity 中启用主题**：重启或刷新 Antigravity → 打开 **Plugins（插件）** → 选中 **哈基米赛博夜城（Hakimi Cyber Night）** → 点击任意一套主题预设（昭和晴/雨、九龙晴/雨）上的 **Apply** 即可生效。
+
+### Windows 安装（仅启用 4 套暗夜主题）
+Windows 无需运行 `.sh` 脚本，直接克隆到 Antigravity 插件目录后重启 Antigravity，并在 **Plugins → Hakimi Cyber Night** 中选择主题即可：
+```powershell
+git clone https://github.com/vash-dak-wu/Hakimi-CyberNight.git "%USERPROFILE%\.gemini\config\plugins\hakimi-cyber-night"
 ```
 
 常用脚本选项：
@@ -180,7 +188,7 @@ HAKIMI_UNIVERSAL=1 ./scripts/build.sh
 
 ## macOS 权限与安全说明
 
-- **麦克风与语音识别权限**：仅在点击聊天框 **麦克风按钮** 时按需申请，平时零录音、零监听。
+- **麦克风与语音识别权限**：仅在点击聊天框 **麦克风按钮** 时按需申请，平时零录音、零监听。本地源码编译采用 ad-hoc 自签名，同一份构建允许一次后即长期记住；仅在升级并重新编译 `HakimiPet.app`（二进制签名哈希变化）后，macOS 才会重新确认一次。
 - **Ad-hoc 签名与 Gatekeeper**：`./scripts/build.sh` 本地编译并自签名；如从其他设备拷贝导致隔离，可执行 `xattr -dr com.apple.quarantine pet/HakimiPet.app`。
 - **安全防护机制**：所有自定义 Base URL 强制校验为 `http://` 或 `https://`，模型标识符与音频文件名均实施路径穿越校验。
 - **零隐私分心检测**：仅通过 macOS 只读 API 读取系统空闲时长与前台应用 Bundle ID，不截屏、不记录键盘内容。
