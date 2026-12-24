@@ -14,9 +14,9 @@
 
 ## 宣传演示视频
 
-[![点击观看哈基米赛博夜城功能演示视频](./docs/images/hakimi_demo_poster.png)](./docs/hakimi_demo.mp4)
+https://github.com/user-attachments/assets/8abaaeae-3c4c-4c0b-844d-292478dac63a
 
-> 🎬 **演示视频**：[直接播放或下载 `docs/hakimi_demo.mp4`](./docs/hakimi_demo.mp4)（1920×1080 1080p · 30fps · 32.5s · 含 City Pop Lo-Fi BGM 与实录星小喵语音，已更新至 v1.3.8 界面，提示词区域已模糊处理）
+> 🎬 **高清原片**：[下载 `docs/hakimi_demo.mp4`](./docs/hakimi_demo.mp4)（1920×1080 1080p · 30fps · 32.5s · 含 City Pop Lo-Fi BGM 与实录星小喵语音，已更新至 v1.3.8 界面，提示词区域已模糊处理）
 
 ---
 
