@@ -1,6 +1,6 @@
 # ハキミ・サイバーナイト (Hakimi Cyber Night)
 
-[简体中文](./README.md) | [English](./README.en.md) | **日本語**
+[简体中文](./.github/README.md) | [English](./README.en.md) | **日本語**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![macOS 14+](https://img.shields.io/badge/macOS-14.0%2B%20Sonoma%20(Apple%20Silicon%20%26%20Intel)-black.svg)](#クイックスタートソースからのビルド)

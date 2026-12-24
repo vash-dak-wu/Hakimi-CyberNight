@@ -1,10 +1,10 @@
 # 哈基米赛博夜城 · Hakimi Cyber Night
 
-**简体中文** | [English](./README.en.md) | [日本語](./README.ja.md)
+**简体中文** | [English](../README.en.md) | [日本語](../README.ja.md)
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](../LICENSE)
 [![macOS 14+](https://img.shields.io/badge/macOS-14.0%2B%20Sonoma%20(Apple%20Silicon%20%26%20Intel)-black.svg)](#快速开始与从源码构建)
-[![Swift Zero-Dep](https://img.shields.io/badge/Swift-Zero%20Dependencies-orange.svg)](./ARCHITECTURE.md)
+[![Swift Zero-Dep](https://img.shields.io/badge/Swift-Zero%20Dependencies-orange.svg)](../ARCHITECTURE.md)
 
 **哈基米赛博夜城 (`hakimi-cyber-night`)** 是一套专为 **Antigravity** 打造的 **32-bit 复古赛博像素暗夜主题插件**，并附带一只**零第三方依赖的原生 macOS 60fps 像素猫娘桌宠 (`HakimiPet.app`)**。
 
@@ -16,7 +16,7 @@
 
 https://github.com/user-attachments/assets/8abaaeae-3c4c-4c0b-844d-292478dac63a
 
-> 🎬 **高清原片**：[下载 `docs/hakimi_demo.mp4`](./docs/hakimi_demo.mp4)（1920×1080 1080p · 30fps · 32.5s · 含 City Pop Lo-Fi BGM 与实录星小喵语音，已更新至 v1.3.8 界面，提示词区域已模糊处理）
+> 🎬 **高清原片**：[下载 `docs/hakimi_demo.mp4`](../docs/hakimi_demo.mp4)（1920×1080 1080p · 30fps · 32.5s · 含 City Pop Lo-Fi BGM 与实录星小喵语音，已更新至 v1.3.8 界面，提示词区域已模糊处理）
 
 ---
 
@@ -26,9 +26,9 @@ https://github.com/user-attachments/assets/8abaaeae-3c4c-4c0b-844d-292478dac63a
 
 | 语言 | 试听文件 | 示例台词 |
 | :--- | :--- | :--- |
-| 简体中文 | [试听 `hakimi_demo_zh.mp3`](./docs/audio/hakimi_demo_zh.mp3) | 喂——人类，总算上线啦？才不是特意在这儿等你的呢……尾巴只是自动开机摇起来而已，快过来吧！✨ |
-| English | [试听 `hakimi_demo_en.mp3`](./docs/audio/hakimi_demo_en.mp3) | Hey there! Welcome back to Antigravity. I wasn't waiting for you or anything, my tail just started wagging on its own—come on, let's get some coding done! |
-| 日本語 | [试听 `hakimi_demo_ja.mp3`](./docs/audio/hakimi_demo_ja.mp3) | おかえりなさい！別にずっと待ってたわけじゃないんだからね、しっぽが勝手に揺れてるだけ！さあ、一緒にコードを書こうよ！ |
+| 简体中文 | [试听 `hakimi_demo_zh.mp3`](../docs/audio/hakimi_demo_zh.mp3) | 喂——人类，总算上线啦？才不是特意在这儿等你的呢……尾巴只是自动开机摇起来而已，快过来吧！✨ |
+| English | [试听 `hakimi_demo_en.mp3`](../docs/audio/hakimi_demo_en.mp3) | Hey there! Welcome back to Antigravity. I wasn't waiting for you or anything, my tail just started wagging on its own—come on, let's get some coding done! |
+| 日本語 | [试听 `hakimi_demo_ja.mp3`](../docs/audio/hakimi_demo_ja.mp3) | おかえりなさい！別にずっと待ってたわけじゃないんだからね、しっぽが勝手に揺れてるだけ！さあ、一緒にコードを書こうよ！ |
 
 ---
 
@@ -150,35 +150,35 @@ HAKIMI_UNIVERSAL=1 ./scripts/build.sh
 ## 图文操作指南
 
 ### 第一步：桌宠交互与悬停语音聊天条
-![桌宠交互与迷你聊天条红框指引](./docs/images/guide_01_pet_chat.png)
+![桌宠交互与迷你聊天条红框指引](../docs/images/guide_01_pet_chat.png)
 - **① 像素对话框**：同步展示当前主题、聊天回应、闹钟督促与台词文字。
 - **② 像素本体热区**：鼠标悬停约 `0.1s` 自动弹出聊天条，移开自动收起；单击互动、拖动换位，透明空白处穿透至下层窗口。
 - **③ 文字输入框**：直接输入消息与哈基米对话（无 API Key 时自动使用内置本地猫脑）。
 - **④ 语音 / 发送 / 收起**：麦克风支持口语直接对话并语音回复，右侧为发送与收起按钮。
 
 ### 第二步：控制台首页 — 翻页钟、快捷倒计时与定时闹钟（Tab 1）
-![闹钟主界面红框指引](./docs/images/guide_02_tab1_alarms.png)
+![闹钟主界面红框指引](../docs/images/guide_02_tab1_alarms.png)
 - **① 三语实时切换**：一键在 `中文 / EN / 日本語` 之间切换界面、菜单与语音识别语言。
 - **② 博朗翻页钟主卡**：实时显示倒计时、预计到点时间与进度条，右上角 `×` 取消。
 - **③ 快捷倒计时**：一级预设卡片，支持 `+ 新建倒计时`、外置删除与一键 `▶ 开始` 立即开表。
 - **④ 定时闹钟**：支持按星期重复与指定日期单次提醒，外置删除并可独立开关。
 
 ### 第三步：定时闹钟与统一 30 天提前提醒编辑器
-![定时闹钟编辑器红框指引](./docs/images/guide_03_alarm_editor.png)
+![定时闹钟编辑器红框指引](../docs/images/guide_03_alarm_editor.png)
 - **① 模式切换**：在「按星期重复」与「指定日期」之间切换。
 - **② 日期与响铃时间**：设定单次日历日期或重复星期与目标时刻。
 - **③ 类型与提前提醒**：「返回工作」含回神抽查，「通用提醒」收到即止；提前提醒统一支持 `1 分钟 ～ 30 天`。
 - **④ 追催与免打扰策略**：配置再次提醒间隔、延长上限（可设不设上限）及是否忽略免打扰时段。
 
 ### 第四步：八接口 AI 大脑与四合一语音引擎（Tab 2）
-![接口与模型红框指引](./docs/images/guide_04_tab2_api.png)
+![接口与模型红框指引](../docs/images/guide_04_tab2_api.png)
 - **① 服务商下拉菜单**：支持 Gemini / DeepSeek / Qwen / Kimi / MiniMax / 智谱 GLM / OpenAI / Claude 八大接口。
 - **② 密钥、端点与模型**：填写 API Key（仅本机 `chmod 600` 隔离存储）、Base URL 与快捷模型标签。
 - **③ 测试连接与保存**：实时探测延迟与连通性，确认后保存。
 - **④ 语音引擎**：自由切换 Fish Audio / OpenAI TTS / Edge Neural / macOS 系统语音，并调节模型、音色 ID 与语速。
 
 ### 第五步：角色人设与台词语音管理（Tab 3）
-![人设与台词红框指引](./docs/images/guide_05_tab3_persona.png)
+![人设与台词红框指引](../docs/images/guide_05_tab3_persona.png)
 - **① 角色人设与新增**：内置默认「傲娇猫娘」并支持 `+ 新建人设` 无限创建自定义角色（专属台词库完全隔离）。
 - **② 提示词与保存**：编辑自然语言性格设定（演示截图已对默认提示词做平滑模糊处理），支持恢复默认与保存。
 - **③ 台词分类与新增**：按「全部 / 问候 / 互动 / 闹钟」筛选，随时 `+ 新增台词`。
@@ -198,10 +198,10 @@ HAKIMI_UNIVERSAL=1 ./scripts/build.sh
 ## 鸣谢与许可
 
 - **语音模型致谢**：特别感谢 **Hans** 在 Fish Audio 制作并分享的 [**「星小喵」** 语音模型](https://fish.audio/m/c681a1f17b0c41beb5aebda74a945e1b/)，本项目内置的 40 条中文演示语音包及 Fish Audio 实时语音合成均基于该音色制作。
-- **开源许可**：源代码、主题 JSON、构建脚本与文档基于 **[MIT License](./LICENSE)** 开源；内置像素贴图、壁纸与示例语音包为本项目演示素材，可自由替换。
+- **开源许可**：源代码、主题 JSON、构建脚本与文档基于 **[MIT License](../LICENSE)** 开源；内置像素贴图、壁纸与示例语音包为本项目演示素材，可自由替换。
 
 ## 更多文档
 
-- 架构设计与状态机说明：[ARCHITECTURE.md](./ARCHITECTURE.md)
-- Antigravity 技能说明：[skills/hakimi-pet/SKILL.md](./skills/hakimi-pet/SKILL.md)
-- 参与贡献指南：[CONTRIBUTING.md](./CONTRIBUTING.md)
+- 架构设计与状态机说明：[ARCHITECTURE.md](../ARCHITECTURE.md)
+- Antigravity 技能说明：[skills/hakimi-pet/SKILL.md](../skills/hakimi-pet/SKILL.md)
+- 参与贡献指南：[CONTRIBUTING.md](../CONTRIBUTING.md)

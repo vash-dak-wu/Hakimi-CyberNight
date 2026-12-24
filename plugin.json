@@ -4,9 +4,9 @@
   "version": "1.0.0",
   "description": "32-bit retro cyberpunk pixel-art dark themes exclusively for Antigravity (Showa Clear/Rain & Kowloon Clear/Rain) paired with a native macOS 11-pose 60fps pixel cat-girl desktop pet featuring hover-to-reveal voice chat, click-through hit-testing, Braun flip-clock & weekly smart alarms, 8-provider LLM dropdown (Gemini/DeepSeek/Qwen/Kimi/MiniMax/GLM/OpenAI/Claude), 4-in-1 TTS, dual voice/SFX volume controls, trilingual CN/EN/JA Control Console, and local-only private key storage.",
   "logo": "assets/logo.svg",
-  "suggestedPrompts": [
-    "帮我把哈基米切换到九龙雨夜风格，并打开控制台检查我的周计划闹钟",
-    "Configure Hakimi's Control Console to use my DeepSeek, Qwen, Kimi, MiniMax, GLM, Gemini, or OpenAI key and preview her TTS voice",
-    "帮我新增一条 45 分钟后的专注回神闹钟，并在到期前 15 分钟提前温柔预告"
-  ]
+  "author": {
+    "name": "vash-dak-wu",
+    "url": "https://github.com/vash-dak-wu"
+  },
+  "repository": "https://github.com/vash-dak-wu/Hakimi-CyberNight"
 }
