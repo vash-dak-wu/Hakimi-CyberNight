@@ -18,7 +18,7 @@
 
 https://github.com/user-attachments/assets/8abaaeae-3c4c-4c0b-844d-292478dac63a
 
-> 🎬 **高画質オリジナル**：[`docs/hakimi_demo.mp4` をダウンロード](./docs/hakimi_demo.mp4)（1920×1080 1080p · 30fps · 32.5s · City Pop Lo-Fi BGM＆音声シーン同期済み、v1.3.8 画面対応・プロンプトぼかし済み）
+> 🎬 **高画質オリジナル**：[`docs/hakimi_demo.mp4` をダウンロード](./docs/hakimi_demo.mp4)（1920×1080 1080p · 30fps · 32.5s · City Pop Lo-Fi BGM＆音声シーン同期済み、v1.0.1 画面対応・プロンプトぼかし済み）
 
 ---
 

@@ -18,7 +18,7 @@ It combines cozy 1980s Showa & Kowloon nightscapes with a Braun flip-clock smart
 
 https://github.com/user-attachments/assets/8abaaeae-3c4c-4c0b-844d-292478dac63a
 
-> 🎬 **Full-Resolution File**: [Download `docs/hakimi_demo.mp4`](./docs/hakimi_demo.mp4) (1920×1080 1080p · 30fps · 32.5s · City Pop Lo-Fi BGM + real Hakimi voice synced to Scene 3, updated for v1.3.8 with blurred prompt preview)
+> 🎬 **Full-Resolution File**: [Download `docs/hakimi_demo.mp4`](./docs/hakimi_demo.mp4) (1920×1080 1080p · 30fps · 32.5s · City Pop Lo-Fi BGM + real Hakimi voice synced to Scene 3, updated for v1.0.1 with blurred prompt preview)
 
 ---
 
